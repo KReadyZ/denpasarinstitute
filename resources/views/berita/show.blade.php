@@ -51,6 +51,7 @@
     }
 
     .article-title {
+        width: calc((100% - 36px) * 2.4 / 3.4);
         font-size: 1.55rem;
         font-weight: 800;
         color: #333;
@@ -281,7 +282,7 @@
 
     @media (max-width: 900px) {
         .article-grid { grid-template-columns: 1fr; }
-        .article-title { font-size: 1.3rem; }
+        .article-title { width: 100%; font-size: 1.3rem; }
         .article-sidebar { margin-top: 0 !important; }
     }
 

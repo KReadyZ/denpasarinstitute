@@ -1053,50 +1053,41 @@
 
 <div class="topbar">
   <div class="topbar-inner">
-    <span class="topbar-left">Denpasar, Bali Indonesia &nbsp;|&nbsp; <a href="mailto:{{ \App\Models\SiteSetting::get('contact_email', 'partner@denpasarinstitute.com') }}">{{ \App\Models\SiteSetting::get('contact_email', 'partner@denpasarinstitute.com') }}</a></span>
+    <span class="topbar-left">{{ \App\Models\SiteSetting::get('contact_address', 'Denpasar, Bali - Indonesia') }} &nbsp;|&nbsp; <a href="mailto:{{ \App\Models\SiteSetting::get('contact_email', 'partner@denpasarinstitute.com') }}">{{ \App\Models\SiteSetting::get('contact_email', 'partner@denpasarinstitute.com') }}</a></span>
     <div class="topbar-right">
       <a href="{{ route('backoffice.login') }}" class="topbar-portal-link"><i class="fas fa-user-lock"></i> Portal Anggota</a>
       <div class="topbar-social">
-        <a href="#"><i class="fab fa-facebook-f"></i></a>
-        <a href="#"><i class="fab fa-instagram"></i></a>
-        <a href="#"><i class="fab fa-youtube"></i></a>
-        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+        <a href="{{ \App\Models\SiteSetting::get('social_facebook', '#') }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+        <a href="{{ \App\Models\SiteSetting::get('social_instagram', '#') }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="{{ \App\Models\SiteSetting::get('social_youtube', '#') }}" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+        <a href="{{ \App\Models\SiteSetting::get('social_linkedin', '#') }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
       </div>
     </div>
   </div>
 </div>
 
 @php
+  $hasAnyNavInDb = \App\Models\NavigationItem::exists();
   $navLeft = \App\Models\NavigationItem::location('navbar_left')->where('is_active', true)->get();
   $navRight = \App\Models\NavigationItem::location('navbar_right')->where('is_active', true)->get();
   $footerKomunitas = \App\Models\NavigationItem::location('footer_komunitas')->where('is_active', true)->get();
+  $footerKebijakan = \App\Models\NavigationItem::location('footer_kebijakan')->where('is_active', true)->get();
   $allDivisi = \App\Models\Divisi::where('is_active', true)->orderBy('urutan', 'asc')->get();
 
-  // Fallback agar navbar tidak pernah hilang jika database hosting belum di-seed
-  if ($navLeft->isEmpty()) {
+  // Fallback hanya dipakai jika tabel navigation_items benar-benar kosong (belum di-seed)
+  if (!$hasAnyNavInDb) {
     $navLeft = collect([
       (object)['title' => 'Home', 'url' => '/', 'target' => '_self'],
       (object)['title' => 'Divisi', 'url' => '/#divisi-detail', 'target' => '_self'],
       (object)['title' => 'Konsultan', 'url' => '/konsultan', 'target' => '_self'],
       (object)['title' => 'GRCS Club', 'url' => '/grcs-club', 'target' => '_self'],
-    ]);
-  }
-  if ($navRight->isEmpty()) {
-    $navRight = collect([
       (object)['title' => 'Bursa SDM', 'url' => '/bursa-sdm', 'target' => '_self'],
-      (object)['title' => 'Event', 'url' => '/event', 'target' => '_self'],
-      (object)['title' => 'News', 'url' => '/berita', 'target' => '_self'],
-      (object)['title' => 'Partner & Collab', 'url' => '/partner-with-di', 'target' => '_self'],
     ]);
-  }
-
-  // Pastikan menu Partner & Collab selalu hadir di navbar hosting jika belum terdaftar di database
-  if (!$navRight->contains(fn($item) => str_contains(strtolower($item->url ?? ''), 'partner') || str_contains(strtolower($item->title ?? ''), 'partner'))) {
-    $navRight->push((object)[
-      'title' => 'Partner & Collab',
-      'url' => '/partner-with-di',
-      'target' => '_self',
-      'is_active' => true,
+    $navRight = collect([
+      (object)['title' => 'Partners', 'url' => '/partner-with-di', 'target' => '_self'],
+      (object)['title' => 'News & Event', 'url' => '/berita', 'target' => '_self'],
+      (object)['title' => 'E-Journal', 'url' => 'https://ejournal.denpasarinstitute.com', 'target' => '_blank'],
+      (object)['title' => 'FAQ', 'url' => '/faq', 'target' => '_self'],
     ]);
   }
   if ($allDivisi->isEmpty()) {
@@ -1112,15 +1103,15 @@
       (object)['nama' => 'Pusat Sains Data & Teknologi Informasi', 'slug' => 'divisi-sains-data-teknologi'],
     ]);
   }
-  if ($footerKomunitas->isEmpty()) {
+  if ($footerKomunitas->isEmpty() && !$hasAnyNavInDb) {
     $footerKomunitas = collect([
       (object)['title' => 'GRCS Club', 'url' => '/grcs-club', 'target' => '_self'],
       (object)['title' => 'Konsultan', 'url' => '/konsultan', 'target' => '_self'],
       (object)['title' => 'Bursa SDM', 'url' => '/bursa-sdm', 'target' => '_self'],
+      (object)['title' => 'Partners', 'url' => '/partner-with-di', 'target' => '_self'],
       (object)['title' => 'E-Journal', 'url' => 'https://ejournal.denpasarinstitute.com', 'target' => '_blank'],
-      (object)['title' => 'Partnership', 'url' => '/partner-with-di', 'target' => '_self'],
-      (object)['title' => 'Event', 'url' => '/event', 'target' => '_self'],
-      (object)['title' => 'News', 'url' => '/berita', 'target' => '_self'],
+      (object)['title' => 'News & Event', 'url' => '/berita', 'target' => '_self'],
+      (object)['title' => 'FAQ', 'url' => '/faq', 'target' => '_self'],
       (object)['title' => 'Research Sharing', 'url' => '/#news', 'target' => '_self'],
     ]);
   }
@@ -1202,7 +1193,8 @@
         @else
           <li>
             <a href="{{ $itemResolvedUrl }}" target="{{ $item->target ?? '_self' }}"
-               class="{{ (request()->is(ltrim($itemRawUrl, '//')) || (request()->routeIs('home') && ($itemRawUrl === '/' || $itemRawUrl === ''))) ? 'active' : '' }}">
+               @if(($item->target ?? '_self') === '_blank') rel="noopener noreferrer" @endif
+               class="{{ (!str_starts_with($itemRawUrl, 'http') && (request()->is(ltrim($itemRawUrl, '//')) || (request()->routeIs('home') && ($itemRawUrl === '/' || $itemRawUrl === '')))) ? 'active' : '' }}">
               {{ $item->title }}
             </a>
           </li>
@@ -1220,13 +1212,36 @@
         @php
           $itemRawRight = $item->url ?? '/';
           $itemResolvedRight = str_starts_with($itemRawRight, '#') ? url('/' . $itemRawRight) : $itemRawRight;
+          $itemTitleLower = strtolower($item->title ?? '');
+          $isDivisiRight = str_contains($itemTitleLower, 'divisi');
+          $isNewsEvent = str_contains($itemTitleLower, 'news') && str_contains($itemTitleLower, 'event');
+          $isActiveRight = $isNewsEvent
+            ? (request()->is('berita*') || request()->is('event*'))
+            : (!str_starts_with($itemRawRight, 'http') && (request()->is(ltrim($itemRawRight, '/\/')) || request()->is(ltrim($itemRawRight, '/\/') . '/*')));
         @endphp
-        <li>
-          <a href="{{ $itemResolvedRight }}" target="{{ $item->target ?? '_self' }}"
-             class="{{ (request()->is(ltrim($itemRawRight, '/\/')) || request()->is(ltrim($itemRawRight, '/\/') . '/*')) ? 'active' : '' }}">
-            {{ $item->title }}
-          </a>
-        </li>
+        @if($isDivisiRight)
+          <li class="has-dropdown">
+            <a href="{{ $itemResolvedRight }}"
+               class="{{ request()->routeIs('divisi.*') ? 'active' : '' }}">
+              {{ $item->title }}
+            </a>
+            <ul class="dropdown-menu">
+              @foreach($allDivisi as $d)
+                <li>
+                  <a href="{{ url('/divisi/' . $d->slug) }}">{{ $d->nama }}</a>
+                </li>
+              @endforeach
+            </ul>
+          </li>
+        @else
+          <li>
+            <a href="{{ $itemResolvedRight }}" target="{{ $item->target ?? '_self' }}"
+               @if(($item->target ?? '_self') === '_blank') rel="noopener noreferrer" @endif
+               class="{{ $isActiveRight ? 'active' : '' }}">
+              {{ $item->title }}
+            </a>
+          </li>
+        @endif
       @endforeach
             <li class="custom-lang-dropdown" id="customLangDropdownDesktop">
         <button type="button" class="lang-trigger-btn" id="langTriggerDesktop" onclick="toggleDesktopLangMenu(event)" aria-label="Pilih Bahasa" aria-haspopup="true">
@@ -1322,12 +1337,33 @@
       @php
         $rawMobRight = $item->url ?? '/';
         $resolvedMobRight = str_starts_with($rawMobRight, '#') ? url('/' . $rawMobRight) : $rawMobRight;
+        $mobRightLower = strtolower($item->title ?? '');
+        $isMobDivisiRight = str_contains($mobRightLower, 'divisi');
+        $isMobNewsEvent = str_contains($mobRightLower, 'news') && str_contains($mobRightLower, 'event');
+        $isMobActiveRight = $isMobNewsEvent
+          ? (request()->is('berita*') || request()->is('event*'))
+          : (!str_starts_with($rawMobRight, 'http') && (request()->is(ltrim($rawMobRight, '/\/')) || request()->is(ltrim($rawMobRight, '/\/') . '/*')));
       @endphp
-      <li>
-        <a href="{{ $resolvedMobRight }}" target="{{ $item->target ?? '_self' }}" class="{{ (request()->is(ltrim($rawMobRight, '/\/')) || request()->is(ltrim($rawMobRight, '/\/') . '/*')) ? 'active' : '' }}">
-          {{ $item->title }}
-        </a>
-      </li>
+      @if($isMobDivisiRight)
+        <li>
+          <a href="{{ $resolvedMobRight }}" class="{{ request()->routeIs('divisi.*') ? 'active' : '' }}">
+            {{ $item->title }}
+          </a>
+        </li>
+        <ul class="mobile-nav-sub">
+          @foreach($allDivisi as $d)
+            <li><a href="{{ url('/divisi/' . $d->slug) }}">{{ $d->nama }}</a></li>
+          @endforeach
+        </ul>
+      @else
+        <li>
+          <a href="{{ $resolvedMobRight }}" target="{{ $item->target ?? '_self' }}"
+             @if(($item->target ?? '_self') === '_blank') rel="noopener noreferrer" @endif
+             class="{{ $isMobActiveRight ? 'active' : '' }}">
+            {{ $item->title }}
+          </a>
+        </li>
+      @endif
     @endforeach
     <li style="margin-top:8px;padding-top:8px;border-top:1px dashed #ddd;">
       <a href="{{ route('backoffice.login') }}" style="color:var(--red);font-weight:700;">
@@ -1432,8 +1468,12 @@
   <div class="footer-bottom-bar">
     <p>{{ \App\Models\SiteSetting::get('footer_copyright', 'Denpasar Institute @2017. Hak cipta dilindungi undang-undang.') }}</p>
     <div style="display:flex;gap:16px;">
-      <a href="#">Kebijakan Privasi</a>
-      <a href="#">Syarat &amp; Ketentuan</a>
+      @forelse($footerKebijakan as $fk)
+        <a href="{{ $fk->url }}" target="{{ $fk->target ?? '_self' }}" @if(($fk->target ?? '_self') === '_blank') rel="noopener noreferrer" @endif>{{ $fk->title }}</a>
+      @empty
+        <a href="#">Kebijakan Privasi</a>
+        <a href="#">Syarat &amp; Ketentuan</a>
+      @endforelse
     </div>
   </div>
 </footer>

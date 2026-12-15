@@ -3,22 +3,80 @@
 namespace App\Http\Controllers;
 
 use App\Models\Berita;
+use App\Models\Event;
 use App\Models\KategoriBerita;
+use App\Models\KategoriEvent;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class BeritaController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $activeTab = $request->get('tab', 'all');
+        if (!in_array($activeTab, ['all', 'news', 'event'], true)) {
+            $activeTab = 'all';
+        }
+
         $kategoriList = KategoriBerita::orderBy('nama')->get();
-        $beritas = Berita::where('is_active', true)
+        $kategoriEventList = KategoriEvent::orderBy('nama')->get();
+
+        $allBeritas = Berita::where('is_active', true)
             ->where('status', 'approved')
             ->orderBy('published_at', 'desc')
-            ->paginate(9);
+            ->get()
+            ->map(function ($item) {
+                $item->item_type = 'news';
+                $item->detail_url = route('berita.show', $item->id);
+                $item->sort_timestamp = ($item->published_at ?? $item->created_at)?->timestamp ?? 0;
+                return $item;
+            });
 
-        return view('berita.index', compact('beritas', 'kategoriList'));
+        $allEvents = Event::where('is_active', true)
+            ->where('status', 'approved')
+            ->orderBy('published_at', 'desc')
+            ->get()
+            ->map(function ($item) {
+                $item->item_type = 'event';
+                $item->detail_url = route('event.show', $item->id);
+                $item->sort_timestamp = ($item->published_at ?? $item->created_at)?->timestamp ?? 0;
+                return $item;
+            });
+
+        $counts = [
+            'all'   => $allBeritas->count() + $allEvents->count(),
+            'news'  => $allBeritas->count(),
+            'event' => $allEvents->count(),
+        ];
+
+        if ($activeTab === 'news') {
+            $merged = $allBeritas->values();
+        } elseif ($activeTab === 'event') {
+            $merged = $allEvents->values();
+        } else {
+            $merged = $allBeritas->concat($allEvents)
+                ->sortByDesc('sort_timestamp')
+                ->values();
+        }
+
+        $perPage = 9;
+        $currentPage = LengthAwarePaginator::resolveCurrentPage();
+        $pagedItems = $merged->slice(($currentPage - 1) * $perPage, $perPage)->values();
+
+        $beritas = new LengthAwarePaginator(
+            $pagedItems,
+            $merged->count(),
+            $perPage,
+            $currentPage,
+            [
+                'path'  => $request->url(),
+                'query' => $request->query(),
+            ]
+        );
+
+        return view('berita.index', compact('beritas', 'kategoriList', 'kategoriEventList', 'activeTab', 'counts'));
     }
 
     // TAMBAHKAN METHOD INI

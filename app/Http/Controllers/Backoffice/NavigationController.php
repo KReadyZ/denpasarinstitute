@@ -23,7 +23,22 @@ class NavigationController extends Controller
             ->orderBy('order', 'asc')
             ->get();
 
-        return view('backoffice.navigation.index', compact('items', 'locations', 'currentLocation'));
+        $counts = [];
+        foreach (array_keys($locations) as $locKey) {
+            $counts[$locKey] = NavigationItem::where('location', $locKey)->count();
+        }
+
+        $previewLeft = NavigationItem::where('location', 'navbar_left')
+            ->where('is_active', true)
+            ->orderBy('order', 'asc')
+            ->get();
+
+        $previewRight = NavigationItem::where('location', 'navbar_right')
+            ->where('is_active', true)
+            ->orderBy('order', 'asc')
+            ->get();
+
+        return view('backoffice.navigation.index', compact('items', 'locations', 'currentLocation', 'counts', 'previewLeft', 'previewRight'));
     }
 
     public function create(Request $request)

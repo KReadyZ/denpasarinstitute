@@ -10,15 +10,12 @@ use Illuminate\Support\Facades\Storage;
 
 class EventController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $kategoriList = KategoriEvent::orderBy('nama')->get();
-        $events = Event::where('is_active', true)
-            ->where('status', 'approved')
-            ->orderBy('published_at', 'desc')
-            ->paginate(9);
-
-        return view('event.index', compact('events', 'kategoriList'));
+        if (!$request->has('tab')) {
+            $request->merge(['tab' => 'event']);
+        }
+        return app(BeritaController::class)->index($request);
     }
 
     public function store(Request $request)

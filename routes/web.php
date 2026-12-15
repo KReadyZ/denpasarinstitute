@@ -472,6 +472,10 @@ Route::get('/partner-with-di', function () {
     return view('partner');
 })->name('partners-and-community');
 
+Route::get('/faq', function () {
+    return view('faq');
+})->name('faq');
+
 // Submit Form Kemitraan (Pop-up Modal)
 Route::post('/partner-with-di/form-kemitraan', [PartnerDetailController::class, 'submitForm'])->name('partner.submit-form');
 

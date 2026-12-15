@@ -11,28 +11,37 @@ class ContentManagementSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. NAVIGATION ITEMS
+        // 1. NAVIGATION ITEMS (Final Navbar: Home, Divisi, Konsultan, GRCS | Partners, News & Event, E-Journal, FAQ)
+        NavigationItem::whereIn('location', ['navbar_left', 'navbar_right'])->delete();
+        NavigationItem::where('location', 'footer_komunitas')->whereIn('title', ['Partnership', 'Event', 'News'])->delete();
+
         $navItems = [
             // Navbar Left
             ['title' => 'Home', 'url' => '/', 'location' => 'navbar_left', 'order' => 1, 'target' => '_self', 'is_active' => true],
             ['title' => 'Divisi', 'url' => '/#divisi-detail', 'location' => 'navbar_left', 'order' => 2, 'target' => '_self', 'is_active' => true],
             ['title' => 'Konsultan', 'url' => '/konsultan', 'location' => 'navbar_left', 'order' => 3, 'target' => '_self', 'is_active' => true],
             ['title' => 'GRCS Club', 'url' => '/grcs-club', 'location' => 'navbar_left', 'order' => 4, 'target' => '_self', 'is_active' => true],
+            ['title' => 'Bursa SDM', 'url' => '/bursa-sdm', 'location' => 'navbar_left', 'order' => 5, 'target' => '_self', 'is_active' => true],
 
             // Navbar Right
-            ['title' => 'Bursa SDM', 'url' => '/bursa-sdm', 'location' => 'navbar_right', 'order' => 1, 'target' => '_self', 'is_active' => true],
-            ['title' => 'Event', 'url' => '/event', 'location' => 'navbar_right', 'order' => 2, 'target' => '_self', 'is_active' => true],
-            ['title' => 'News', 'url' => '/berita', 'location' => 'navbar_right', 'order' => 3, 'target' => '_self', 'is_active' => true],
-            ['title' => 'Partnership', 'url' => '/partner-with-di', 'location' => 'navbar_right', 'order' => 4, 'target' => '_self', 'is_active' => true],
+            ['title' => 'Partners', 'url' => '/partner-with-di', 'location' => 'navbar_right', 'order' => 1, 'target' => '_self', 'is_active' => true],
+            ['title' => 'News & Event', 'url' => '/berita', 'location' => 'navbar_right', 'order' => 2, 'target' => '_self', 'is_active' => true],
+            ['title' => 'E-Journal', 'url' => 'https://ejournal.denpasarinstitute.com', 'location' => 'navbar_right', 'order' => 3, 'target' => '_blank', 'is_active' => true],
+            ['title' => 'FAQ', 'url' => '/faq', 'location' => 'navbar_right', 'order' => 4, 'target' => '_self', 'is_active' => true],
 
             // Footer Komunitas
             ['title' => 'GRCS Club', 'url' => '/grcs-club', 'location' => 'footer_komunitas', 'order' => 1, 'target' => '_self', 'is_active' => true],
             ['title' => 'Konsultan', 'url' => '/konsultan', 'location' => 'footer_komunitas', 'order' => 2, 'target' => '_self', 'is_active' => true],
             ['title' => 'Bursa SDM', 'url' => '/bursa-sdm', 'location' => 'footer_komunitas', 'order' => 3, 'target' => '_self', 'is_active' => true],
-            ['title' => 'Partnership', 'url' => '/partner-with-di', 'location' => 'footer_komunitas', 'order' => 4, 'target' => '_self', 'is_active' => true],
-            ['title' => 'Event', 'url' => '/event', 'location' => 'footer_komunitas', 'order' => 5, 'target' => '_self', 'is_active' => true],
-            ['title' => 'News', 'url' => '/berita', 'location' => 'footer_komunitas', 'order' => 6, 'target' => '_self', 'is_active' => true],
-            ['title' => 'Research Sharing', 'url' => '/#news', 'location' => 'footer_komunitas', 'order' => 7, 'target' => '_self', 'is_active' => true],
+            ['title' => 'Partners', 'url' => '/partner-with-di', 'location' => 'footer_komunitas', 'order' => 4, 'target' => '_self', 'is_active' => true],
+            ['title' => 'E-Journal', 'url' => 'https://ejournal.denpasarinstitute.com', 'location' => 'footer_komunitas', 'order' => 5, 'target' => '_blank', 'is_active' => true],
+            ['title' => 'News & Event', 'url' => '/berita', 'location' => 'footer_komunitas', 'order' => 6, 'target' => '_self', 'is_active' => true],
+            ['title' => 'FAQ', 'url' => '/faq', 'location' => 'footer_komunitas', 'order' => 7, 'target' => '_self', 'is_active' => true],
+            ['title' => 'Research Sharing', 'url' => '/#news', 'location' => 'footer_komunitas', 'order' => 8, 'target' => '_self', 'is_active' => true],
+
+            // Footer Kebijakan / Bawah
+            ['title' => 'Kebijakan Privasi', 'url' => '#', 'location' => 'footer_kebijakan', 'order' => 1, 'target' => '_self', 'is_active' => true],
+            ['title' => 'Syarat & Ketentuan', 'url' => '#', 'location' => 'footer_kebijakan', 'order' => 2, 'target' => '_self', 'is_active' => true],
         ];
 
         foreach ($navItems as $item) {

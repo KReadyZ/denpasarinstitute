@@ -41,6 +41,96 @@
         border-radius: 12px;
         margin-bottom: 8px;
     }
+    .news-card-badges {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 8px;
+    }
+    .news-card-badges .news-card-cat {
+        margin-bottom: 0;
+    }
+    .type-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: .68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        padding: 2px 9px;
+        border-radius: 12px;
+    }
+    .type-badge.is-news {
+        background: #cc0000;
+        color: #ffffff;
+    }
+    .type-badge.is-event {
+        background: #1e293b;
+        color: #facc15;
+    }
+    .ne-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+    .ne-tabs {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        background: #ffffff;
+        padding: 6px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        border: 1px solid #e5e7eb;
+    }
+    .ne-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: #475569;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+    .ne-tab:hover {
+        color: #cc0000;
+        background: #fff5f5;
+    }
+    .ne-tab.is-active {
+        background: #cc0000;
+        color: #ffffff;
+    }
+    .ne-tab-count {
+        font-size: 0.74rem;
+        font-weight: 700;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.08);
+        color: inherit;
+    }
+    .ne-tab.is-active .ne-tab-count {
+        background: rgba(255, 255, 255, 0.22);
+        color: #ffffff;
+    }
+    .ne-action-btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .btn-toggle-event {
+        background: #1e293b !important;
+    }
+    .btn-toggle-event:hover {
+        background: #0f172a !important;
+    }
     .news-card-title {
         font-size: 1.1rem;
         font-weight: 700;
@@ -208,19 +298,18 @@
 
     .modal-overlay {
         position: fixed;
-        top: 0;
-        left: 0;
+        inset: 0;
         width: 100%;
         height: 100%;
-        background: rgba(0, 0, 0, 0.5);
+        background: rgba(15, 23, 42, 0.65);
+        backdrop-filter: blur(3px);
         display: none;
-        align-items: flex-start;
+        align-items: center;
         justify-content: center;
-        z-index: 999;
+        z-index: 9999;
         opacity: 0;
-        transition: opacity 0.3s ease;
+        transition: opacity 0.25s ease;
         padding: 20px;
-        padding-top: 200px;
         overflow-y: auto;
     }
     .modal-overlay.show {
@@ -230,15 +319,22 @@
 
     .modal-content {
         background: #fff;
-        border-radius: 12px;
+        border-radius: 14px;
         width: 100%;
-        max-width: 450px;
-        max-height: 85vh;
-        overflow-y: auto;
-        box-shadow: 0 8px 32px rgba(0,0,0,.2);
-        animation: slideUp 0.3s ease-out;
+        max-width: 680px;
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        animation: slideUp 0.25s ease-out;
         position: relative;
+        margin: auto;
         flex-shrink: 0;
+    }
+    .modal-body {
+        overflow-y: auto;
+        flex: 1;
     }
     @keyframes slideUp {
         from {
@@ -478,32 +574,44 @@
 <div class="page-content-wrapper" style="padding: 180px 0 60px; background:var(--gray);">
   <div class="container">
 
-    <div class="section-header" style="margin-bottom:32px;">
-      <span class="section-tag">Berita</span>
+    <div class="section-header" style="margin-bottom:28px;">
+      <span class="section-tag">Berita &amp; Kegiatan</span>
       <h2>News &amp; Event</h2>
       <div class="section-line"></div>
     </div>
 
     <div class="btn-header">
       <button type="button" class="btn-toggle-form" onclick="openBeritaModal()">
-        <i class="fas fa-plus"></i> Ajukan Berita
+        <i class="fas fa-plus"></i> Ajukan News &amp; Event
       </button>
     </div>
 
     <div class="news-grid">
       @forelse($beritas as $item)
+        @php
+          $isEventItem = ($item->item_type ?? 'news') === 'event';
+          $itemDetailUrl = $item->detail_url ?? ($isEventItem ? route('event.show', $item->id) : route('berita.show', $item->id));
+        @endphp
         <div class="news-card">
-          <a href="{{ route('berita.show', $item->id) }}" style="color:inherit;text-decoration:none;display:block;">
+          <a href="{{ $itemDetailUrl }}" style="color:inherit;text-decoration:none;display:block;">
             <img src="{{ $item->gambar_url }}" alt="{{ $item->title }}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&auto=format&fit=crop';">
             <div class="news-card-body">
-              <span class="news-card-cat">{{ $item->kategori }}</span>
+              <div class="news-card-badges">
+                <span class="type-badge {{ $isEventItem ? 'is-event' : 'is-news' }}">
+                  <i class="fas {{ $isEventItem ? 'fa-calendar-alt' : 'fa-newspaper' }}"></i>
+                  {{ $isEventItem ? 'Event' : 'News' }}
+                </span>
+                @if(!empty($item->kategori))
+                  <span class="news-card-cat">{{ $item->kategori }}</span>
+                @endif
+              </div>
               <h3 class="news-card-title">{{ $item->title }}</h3>
               
               <div class="news-meta-top">
                   <span class="penulis"><i class="far fa-user"></i> {{ $item->kontributor }}</span>
               </div>
 
-              <p class="news-card-excerpt">{{ Str::limit(strip_tags($item->content), 110) }}</p>
+              <p class="news-card-excerpt">{{ Str::limit(html_entity_decode(strip_tags($item->content), ENT_QUOTES, 'UTF-8'), 110) }}</p>
             </div>
           </a>
           
@@ -526,25 +634,25 @@
                       </button>
                       
                       <div class="share-dropdown-horizontal">
-                          <a href="https://wa.me/?text={{ urlencode($item->title . ' - ' . route('berita.show', $item->id)) }}" target="_blank" title="Bagikan ke WhatsApp">
+                          <a href="https://wa.me/?text={{ urlencode($item->title . ' - ' . $itemDetailUrl) }}" target="_blank" title="Bagikan ke WhatsApp">
                               <i class="fab fa-whatsapp ic-wa"></i>
                           </a>
-                          <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(route('berita.show', $item->id)) }}" target="_blank" title="Bagikan ke Facebook">
+                          <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode($itemDetailUrl) }}" target="_blank" title="Bagikan ke Facebook">
                               <i class="fab fa-facebook ic-fb"></i>
                           </a>
-                          <button type="button" onclick="copyShareLinkHorizontal('{{ route('berita.show', $item->id) }}', this)" title="Salin Link">
+                          <button type="button" onclick="copyShareLinkHorizontal('{{ $itemDetailUrl }}', this)" title="Salin Link">
                               <i class="fas fa-link ic-copy"></i>
                           </button>
                       </div>
                   </div>
 
-                  <a href="{{ route('berita.show', $item->id) }}" class="btn-read">Baca</a>
+                  <a href="{{ $itemDetailUrl }}" class="btn-read">Baca</a>
               </div>
             </div>
           </div>
         </div>
       @empty
-        <p style="grid-column:1/-1;text-align:center;color:#999;padding:40px 0;">Belum ada berita.</p>
+        <p style="grid-column:1/-1;text-align:center;color:#999;padding:40px 0;">Belum ada konten News atau Event.</p>
       @endforelse
     </div>
 
@@ -583,14 +691,14 @@
 <div class="modal-overlay" id="beritaModal">
   <div class="modal-content">
     <div class="modal-header">
-      <h2>Ajukan Berita Baru</h2>
+      <h2>Ajukan News &amp; Event</h2>
       <button type="button" class="modal-close-btn" onclick="closeBeritaModal()">
         <i class="fas fa-times"></i>
       </button>
     </div>
 
     <div class="modal-body">
-      <p>Bagikan berita Anda dengan komunitas Denpasar Institute</p>
+      <p>Bagikan berita atau informasi event Anda dengan komunitas Denpasar Institute</p>
 
       @if ($errors->any())
         <div class="alert alert-danger">

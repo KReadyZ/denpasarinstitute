@@ -503,10 +503,19 @@ class PartnerDetailController extends Controller
 
         $allData = self::getPillarsList();
 
-        // Cari pilar dari database berdasarkan slug atau fallback
-        $dbPillar = PartnershipPillar::where('slug', $slug)->first();
-        if (!$dbPillar && isset($allData[$slug]['pillar_id'])) {
-            $dbPillar = PartnershipPillar::find($allData[$slug]['pillar_id']);
+        // Cari pilar dari database secara aman (tetap jalan walau migrasi kolom slug belum dijalankan di hosting)
+        $dbPillar = null;
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('partnership_pillars')) {
+                if (\Illuminate\Support\Facades\Schema::hasColumn('partnership_pillars', 'slug')) {
+                    $dbPillar = PartnershipPillar::where('slug', $slug)->first();
+                }
+                if (!$dbPillar && isset($allData[$slug]['pillar_id'])) {
+                    $dbPillar = PartnershipPillar::find($allData[$slug]['pillar_id']);
+                }
+            }
+        } catch (\Throwable $e) {
+            $dbPillar = null;
         }
 
         if (!$dbPillar && !isset($allData[$slug])) {
@@ -515,38 +524,58 @@ class PartnerDetailController extends Controller
 
         $fallback = $allData[$slug] ?? [];
 
-        // Satukan data dengan memprioritaskan nilai database (sehingga bisa diedit dari backoffice)
+        $dbServices = $dbPillar?->services;
+        if (is_string($dbServices)) {
+            $decoded = json_decode($dbServices, true);
+            $dbServices = is_array($decoded) ? $decoded : [];
+        }
+        $dbHighlights = $dbPillar?->highlights;
+        if (is_string($dbHighlights)) {
+            $decoded = json_decode($dbHighlights, true);
+            $dbHighlights = is_array($decoded) ? $decoded : [];
+        }
+
+        // Satukan data dengan memprioritaskan nilai database (null-safe jika $dbPillar kosong)
         $data = [
-            'pillar_id'      => $dbPillar->id ?? ($fallback['pillar_id'] ?? 1),
-            'section_code'   => $dbPillar->tag ?? ($fallback['section_code'] ?? 'Kemitraan'),
-            'subtitle'       => $dbPillar->subtitle ?? ($fallback['subtitle'] ?? ($dbPillar->title ?? '')),
-            'badge'          => $dbPillar->badge ?? ($fallback['badge'] ?? ('Kemitraan • ' . ($dbPillar->tag ?? ''))),
-            'hero_title'     => $dbPillar->hero_title ?? ($fallback['hero_title'] ?? ($dbPillar->title ?? '')),
-            'hero_sub'       => $dbPillar->hero_sub ?? ($fallback['hero_sub'] ?? ($dbPillar->description ?? '')),
-            'image'          => $dbPillar->detail_image ?: ($dbPillar->image ?: ($fallback['image'] ?? 'image/partners/pillar-research.jpg')),
-            'fallback_image' => $dbPillar->image ?: ($fallback['fallback_image'] ?? 'image/partners/riset-inovasi.png'),
-            'image_tag'      => $dbPillar->image_tag ?? ($fallback['image_tag'] ?? 'Pilar Kemitraan'),
-            'image_sub'      => $dbPillar->image_sub ?? ($fallback['image_sub'] ?? 'Denpasar Institute'),
-            'intro'          => $dbPillar->intro ?? ($fallback['intro'] ?? ''),
-            'services'       => !empty($dbPillar->services) ? $dbPillar->services : ($fallback['services'] ?? []),
-            'highlights'     => !empty($dbPillar->highlights) ? $dbPillar->highlights : ($fallback['highlights'] ?? []),
-            'cta_title'      => $dbPillar->cta_title ?? ($fallback['cta_title'] ?? 'Tertarik Berkolaborasi?'),
-            'cta_sub'        => $dbPillar->cta_sub ?? ($fallback['cta_sub'] ?? ''),
-            'wa_text'        => $dbPillar->wa_text ?? ($fallback['wa_text'] ?? 'Halo Denpasar Institute, saya tertarik untuk berkolaborasi.'),
-            'wa_btn'         => $dbPillar->wa_btn ?? ($fallback['wa_btn'] ?? 'Form Kemitraan'),
+            'pillar_id'      => $dbPillar?->id ?? ($fallback['pillar_id'] ?? 1),
+            'section_code'   => $dbPillar?->tag ?: ($fallback['section_code'] ?? 'Kemitraan'),
+            'subtitle'       => $dbPillar?->subtitle ?: ($fallback['subtitle'] ?? ($dbPillar?->title ?? '')),
+            'badge'          => $dbPillar?->badge ?: ($fallback['badge'] ?? ('Kemitraan • ' . ($dbPillar?->tag ?? ''))),
+            'hero_title'     => $dbPillar?->hero_title ?: ($fallback['hero_title'] ?? ($dbPillar?->title ?? '')),
+            'hero_sub'       => $dbPillar?->hero_sub ?: ($fallback['hero_sub'] ?? ($dbPillar?->description ?? '')),
+            'image'          => $dbPillar?->detail_image ?: ($dbPillar?->image ?: ($fallback['image'] ?? 'image/partners/riset-inovasi.png')),
+            'fallback_image' => $dbPillar?->image ?: ($fallback['fallback_image'] ?? 'image/partners/riset-inovasi.png'),
+            'image_tag'      => $dbPillar?->image_tag ?: ($fallback['image_tag'] ?? 'Pilar Kemitraan'),
+            'image_sub'      => $dbPillar?->image_sub ?: ($fallback['image_sub'] ?? 'Denpasar Institute'),
+            'intro'          => $dbPillar?->intro ?: ($fallback['intro'] ?? ''),
+            'services'       => !empty($dbServices) ? $dbServices : ($fallback['services'] ?? []),
+            'highlights'     => !empty($dbHighlights) ? $dbHighlights : ($fallback['highlights'] ?? []),
+            'cta_title'      => $dbPillar?->cta_title ?: ($fallback['cta_title'] ?? 'Tertarik Berkolaborasi?'),
+            'cta_sub'        => $dbPillar?->cta_sub ?: ($fallback['cta_sub'] ?? ''),
+            'wa_text'        => $dbPillar?->wa_text ?: ($fallback['wa_text'] ?? 'Halo Denpasar Institute, saya tertarik untuk berkolaborasi.'),
+            'wa_btn'         => $dbPillar?->wa_btn ?: ($fallback['wa_btn'] ?? 'Form Kemitraan'),
         ];
 
-        // Ambil daftar seluruh 6 pilar untuk navigasi switcher dinamis
-        $dbPillars = PartnershipPillar::active()->get();
+        // Ambil daftar seluruh 6 pilar untuk navigasi switcher dinamis secara aman
+        $dbPillars = collect();
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('partnership_pillars')) {
+                $dbPillars = PartnershipPillar::active()->get();
+            }
+        } catch (\Throwable $e) {
+            $dbPillars = collect();
+        }
+
         $allPillarsNav = [];
         if ($dbPillars->isNotEmpty()) {
             foreach ($dbPillars as $p) {
-                $pSlug = $p->slug ?: \Illuminate\Support\Str::slug($p->title);
+                $rawSlug = $p->slug ?: \Illuminate\Support\Str::slug($p->title);
+                $pSlug = $this->aliases[$rawSlug] ?? $rawSlug;
                 $allPillarsNav[] = [
                     'slug'     => $pSlug,
                     'title'    => $p->tag ?: $p->title,
                     'subtitle' => $p->subtitle ?: $p->title,
-                    'active'   => ($pSlug === $slug || $p->slug === $slug),
+                    'active'   => ($pSlug === $slug || $rawSlug === $slug),
                 ];
             }
         } else {
@@ -575,7 +604,7 @@ class PartnerDetailController extends Controller
             'no_wa'        => 'required|string|max:30',
             'link_gmap'    => 'nullable|string|max:500',
             'website'      => 'nullable|string|max:255',
-            'logo'         => 'nullable|file|image|mimes:jpeg,png,jpg,webp,svg|max:3072',
+            'logo'         => 'nullable|file|image|mimes:jpeg,png,jpg,webp,svg|max:2048',
             'pillar_slug'  => 'nullable|string|max:100',
             'pillar_title' => 'nullable|string|max:255',
             'pesan'        => 'nullable|string|max:2000',

@@ -1,5 +1,7 @@
 @php
-  $isKeunggulan = stripos($section->section_name, 'keunggulan') !== false || stripos($section->section_name, 'unggulan') !== false;
+  $isKeunggulan = stripos($section->section_name, 'keunggulan') !== false
+                  || stripos($section->section_name, 'unggulan') !== false
+                  || strcasecmp(trim($section->section_name), 'Manfaat') === 0;
   $isTentang = stripos($section->section_name, 'tentang') !== false;
 
   // Siapkan foto-foto banyak untuk slider keunggulan divisi
@@ -62,10 +64,10 @@
 
   $hasImage = $isKeunggulan || !empty($section->image);
 
-  // Tentukan order image/text berdasarkan design
-  $imagePosition = in_array($section->design_class, ['section-light', 'section-accent']) 
-    ? 'order-image-right' 
-    : 'order-image-left';
+  // Tentukan order image/text: Keunggulan Divisi selalu foto slider di KIRI & teks di KANAN
+  $imagePosition = $isKeunggulan
+    ? 'order-image-left'
+    : (in_array($section->design_class, ['section-light', 'section-accent']) ? 'order-image-right' : 'order-image-left');
 @endphp
 
 <section class="custom-section {{ $section->design_class }}" id="section-{{ $section->id }}">
@@ -78,9 +80,6 @@
           @foreach($keunggulanPhotos as $idx => $photoUrl)
             <div class="keunggulan-slide {{ $idx === 0 ? 'is-active' : '' }}">
               <img src="{{ $photoUrl }}" alt="{{ $section->section_name }} - Foto {{ $idx + 1 }}" class="section-image" loading="lazy">
-              <span class="keunggulan-slide-badge">
-                <i class="fas fa-camera mr-1"></i> Keunggulan Divisi ({{ $idx + 1 }}/{{ count($keunggulanPhotos) }})
-              </span>
             </div>
           @endforeach
         </div>
@@ -102,9 +101,17 @@
 
     <div class="section-content reveal">
       <h2 class="custom-section-title">{{ $section->section_name }}</h2>
-      <div class="section-body">
-        {!! $section->content !!}
-      </div>
+      @if($isTentang && mb_strlen(strip_tags($section->content ?? '')) > 500)
+        <div class="section-body section-about-body">
+          <div class="section-about-summary">{{ \Illuminate\Support\Str::limit(trim(strip_tags($section->content)), 500) }}</div>
+          <div class="section-about-full" hidden>{!! $section->content !!}</div>
+          <button type="button" class="section-about-toggle" aria-expanded="false">Baca selengkapnya <i class="fas fa-chevron-down"></i></button>
+        </div>
+      @else
+        <div class="section-body">
+          {!! $section->content !!}
+        </div>
+      @endif
 
       @if($isTentang || $isKeunggulan)
         <div class="section-readmore-bar mt-4 pt-3 border-top" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
@@ -521,13 +528,46 @@
   .btn-sec-program:hover {
     background: #e2e8f0 !important;
   }
+  .section-about-summary {
+    white-space: pre-line;
+  }
+  .section-about-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #b91c1c;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .section-about-toggle:hover { color: #7f1d1d; }
+  .section-about-toggle i { font-size: .78rem; }
+  .section-about-body.is-expanded .section-about-summary { display: none; }
+  .section-about-body.is-expanded .section-about-full { display: block; }
 </style>
 @endpush
 
 @push('scripts')
 <script>
 (function() {
+  function initAboutReadMore() {
+    document.querySelectorAll('.section-about-toggle').forEach(function(button) {
+      button.addEventListener('click', function() {
+        var body = button.closest('.section-about-body');
+        var expanded = body.classList.toggle('is-expanded');
+        button.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        button.innerHTML = expanded
+          ? 'Tampilkan lebih sedikit <i class="fas fa-chevron-up"></i>'
+          : 'Baca selengkapnya <i class="fas fa-chevron-down"></i>';
+      });
+    });
+  }
+
   function initKeunggulanSliders() {
+    initAboutReadMore();
     var sliders = document.querySelectorAll('.keunggulan-slider-wrap');
     sliders.forEach(function(slider) {
       var slides = slider.querySelectorAll('.keunggulan-slide');

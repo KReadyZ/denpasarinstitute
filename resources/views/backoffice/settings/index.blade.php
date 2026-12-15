@@ -20,39 +20,23 @@
         @method('PUT')
         <input type="hidden" name="current_tab" id="current_tab" value="{{ $currentTab }}">
 
-        {{-- Nav Tabs --}}
-        <ul class="nav nav-tabs mb-4" id="settingsTab" role="tablist">
-            <li class="nav-item" role="presentation">
-                <button class="nav-link {{ $currentTab === 'contact' ? 'active' : '' }} font-weight-bold" id="contact-tab" data-bs-toggle="tab" data-bs-target="#contact-pane" type="button" role="tab">
-                    <i class="fas fa-sliders-h text-danger"></i> Logo, Kontak &amp; Footer
-                </button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link {{ $currentTab === 'social' ? 'active' : '' }} font-weight-bold" id="social-tab" data-bs-toggle="tab" data-bs-target="#social-pane" type="button" role="tab">
-                    <i class="fas fa-share-alt text-danger"></i> Media Sosial
-                </button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link {{ $currentTab === 'home' ? 'active' : '' }} font-weight-bold" id="home-tab" data-bs-toggle="tab" data-bs-target="#home-pane" type="button" role="tab">
-                    <i class="fas fa-home text-danger"></i> Sambutan &amp; Moto Beranda
-                </button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link {{ $currentTab === 'partner' ? 'active' : '' }} font-weight-bold" id="partner-tab" data-bs-toggle="tab" data-bs-target="#partner-pane" type="button" role="tab">
-                    <i class="fas fa-handshake text-danger"></i> Halaman Kemitraan (Partner)
-                </button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link {{ $currentTab === 'admission' ? 'active' : '' }} font-weight-bold" id="admission-tab" data-bs-toggle="tab" data-bs-target="#admission-pane" type="button" role="tab">
-                    <i class="fas fa-file-pen text-danger"></i> Editor Form Pendaftaran (Admission)
-                </button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link {{ $currentTab === 'popup' ? 'active' : '' }} font-weight-bold" id="popup-tab" data-bs-toggle="tab" data-bs-target="#popup-pane" type="button" role="tab">
-                    <i class="fas fa-bullhorn text-danger"></i> Pop Up Banner Beranda
-                </button>
-            </li>
-        </ul>
+        <div class="settings-navigation mb-4">
+            <div class="settings-navigation-heading">
+                <div>
+                    <h5 class="mb-1">Pengaturan Website</h5>
+                    <p class="mb-0 text-muted">Pilih kategori yang ingin dikelola. Perubahan disimpan melalui tombol di bagian bawah.</p>
+                </div>
+                <span class="settings-current-label"><i class="fas fa-location-arrow"></i> Sedang dibuka: <strong id="settingsCurrentLabel">Umum</strong></span>
+            </div>
+            <ul class="nav nav-pills settings-tabs" id="settingsTab" role="tablist">
+                <li class="nav-item" role="presentation"><button class="nav-link {{ $currentTab === 'contact' ? 'active' : '' }}" id="contact-tab" data-bs-toggle="tab" data-bs-target="#contact-pane" type="button" role="tab"><span class="settings-tab-icon"><i class="fas fa-sliders-h"></i></span><span><strong>Identitas &amp; Kontak</strong><small>Logo, kontak, footer</small></span></button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link {{ $currentTab === 'social' ? 'active' : '' }}" id="social-tab" data-bs-toggle="tab" data-bs-target="#social-pane" type="button" role="tab"><span class="settings-tab-icon"><i class="fas fa-share-alt"></i></span><span><strong>Media Sosial</strong><small>Tautan akun sosial</small></span></button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link {{ $currentTab === 'home' ? 'active' : '' }}" id="home-tab" data-bs-toggle="tab" data-bs-target="#home-pane" type="button" role="tab"><span class="settings-tab-icon"><i class="fas fa-home"></i></span><span><strong>Beranda</strong><small>Sambutan dan moto</small></span></button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link {{ $currentTab === 'partner' ? 'active' : '' }}" id="partner-tab" data-bs-toggle="tab" data-bs-target="#partner-pane" type="button" role="tab"><span class="settings-tab-icon"><i class="fas fa-handshake"></i></span><span><strong>Kemitraan</strong><small>Konten halaman partner</small></span></button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link {{ $currentTab === 'admission' ? 'active' : '' }}" id="admission-tab" data-bs-toggle="tab" data-bs-target="#admission-pane" type="button" role="tab"><span class="settings-tab-icon"><i class="fas fa-file-alt"></i></span><span><strong>Pendaftaran</strong><small>Editor formulir admission</small></span></button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link {{ $currentTab === 'popup' ? 'active' : '' }}" id="popup-tab" data-bs-toggle="tab" data-bs-target="#popup-pane" type="button" role="tab"><span class="settings-tab-icon"><i class="fas fa-bullhorn"></i></span><span><strong>Banner Pop-up</strong><small>Promosi di halaman beranda</small></span></button></li>
+            </ul>
+        </div>
 
         <div class="tab-content" id="settingsTabContent">
             
@@ -692,7 +676,7 @@
                                     </div>
                                 @endif
                                 <input type="file" name="popup_banner_image" class="form-control" accept="image/jpeg,image/png,image/jpg,image/webp">
-                                <small class="text-muted">Format: JPG, PNG, WEBP (maks. 3MB). Disarankan rasio banner / poster.</small>
+                                <small class="text-muted">Format: JPG, PNG, WEBP (maks. 2MB). Disarankan rasio banner / poster.</small>
                             </div>
                         </div>
                     </div>
@@ -716,9 +700,82 @@
 
 @push('styles')
 <style>
-    /* Hilangkan delay animasi fade agar perpindahan tab terjadi seketika (instant 0ms) */
-    #settingsTabContent > .tab-pane {
-        transition: none !important;
+    .settings-navigation {
+        padding: 20px;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, .04);
+    }
+    .settings-navigation-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 16px;
+    }
+    .settings-navigation-heading h5 { font-weight: 700; color: #1f2937; }
+    .settings-navigation-heading p { font-size: .9rem; }
+    .settings-current-label {
+        white-space: nowrap;
+        color: #6b7280;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 999px;
+        padding: 8px 12px;
+        font-size: .82rem;
+    }
+    .settings-current-label i { color: #dc3545; margin-right: 5px; }
+    .settings-current-label strong { color: #374151; }
+    .settings-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+    .settings-tabs .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-height: 68px;
+        padding: 12px 14px;
+        text-align: left;
+        color: #374151;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+    }
+    .settings-tabs .nav-link:hover { background: #fff; border-color: #f1aeb5; }
+    .settings-tabs .nav-link.active {
+        color: #991b1b;
+        background: #fff5f5;
+        border-color: #dc3545;
+        box-shadow: 0 0 0 2px rgba(220, 53, 69, .08);
+    }
+    .settings-tab-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 38px;
+        width: 38px;
+        height: 38px;
+        color: #dc3545;
+        background: #fff;
+        border: 1px solid #fee2e2;
+        border-radius: 9px;
+    }
+    .settings-tabs .nav-link strong, .settings-tabs .nav-link small { display: block; }
+    .settings-tabs .nav-link strong { font-size: .92rem; }
+    .settings-tabs .nav-link small { margin-top: 3px; color: #6b7280; font-size: .78rem; }
+    .settings-tabs .nav-link.active small { color: #7f1d1d; }
+    #settingsTabContent > .tab-pane { transition: none !important; }
+    @media (max-width: 991.98px) { .settings-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 575.98px) {
+        .settings-navigation { padding: 14px; }
+        .settings-navigation-heading { align-items: flex-start; flex-direction: column; }
+        .settings-tabs { grid-template-columns: 1fr; }
+        .settings-current-label { white-space: normal; }
     }
 </style>
 @endpush
@@ -729,12 +786,28 @@
         // Track active tab and update current_tab input & URL instantly
         const tabBtns = document.querySelectorAll('#settingsTab button[data-bs-toggle="tab"]');
         const currentTabInput = document.getElementById('current_tab');
+        const currentLabel = document.getElementById('settingsCurrentLabel');
+        const tabLabels = {
+            contact: 'Identitas & Kontak',
+            social: 'Media Sosial',
+            home: 'Beranda',
+            partner: 'Kemitraan',
+            admission: 'Pendaftaran',
+            popup: 'Banner Pop-up'
+        };
+
+        if (currentLabel) {
+            currentLabel.textContent = tabLabels[currentTabInput?.value] || 'Pengaturan Website';
+        }
 
         tabBtns.forEach(btn => {
             btn.addEventListener('shown.bs.tab', function (e) {
                 const targetId = e.target.getAttribute('data-bs-target').replace('#', '').replace('-pane', '');
                 if (currentTabInput) {
                     currentTabInput.value = targetId;
+                }
+                if (currentLabel) {
+                    currentLabel.textContent = tabLabels[targetId] || 'Pengaturan Website';
                 }
                 // Update URL parameter secara langsung tanpa reload halaman
                 if (window.history.replaceState) {

@@ -105,7 +105,7 @@ class GrcsController extends Controller
 
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
-            'background' => 'nullable|image|mimes:jpeg,png,jpg|max:4096',
+            'background' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
 
             'membership_type' => 'required|in:regular,premium,vip',
             'is_active' => 'boolean',

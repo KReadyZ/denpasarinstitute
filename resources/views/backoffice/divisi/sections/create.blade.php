@@ -60,8 +60,8 @@
 
                 <div class="form-group">
                     <label for="image">Foto Utama Section (Opsional)</label>
-                    <input type="file" name="image" id="image" class="form-control" accept="image/*">
-                    <small style="display:block; color:#666; margin-top: 6px;">Maks: 10MB (JPG, PNG, WEBP, GIF)</small>
+                    <input type="file" name="image" id="image" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif" data-max-size="2097152">
+                    <small style="display:block; color:#666; margin-top: 6px;">Maks: 2MB per foto (JPG, PNG, WEBP, GIF)</small>
                     @error('image') <small style="color:red;">{{ $message }}</small> @enderror
                 </div>
             </div>
@@ -73,7 +73,7 @@
                         <i class="fas fa-images"></i> Galeri Foto Slider Keunggulan (Bisa Masukkan Banyak Foto)
                     </h4>
                     <p style="font-size: 0.86rem; color: #555; margin-bottom: 12px;">
-                        Jika section ini adalah <strong>Keunggulan Divisi</strong>, Anda dapat memilih banyak foto untuk diputar otomatis di slider.
+                        Jika section ini adalah <strong>Keunggulan Divisi</strong>, Anda dapat memilih banyak foto untuk diputar otomatis di slider. Maksimal 2MB per foto.
                     </p>
                     
                     <div class="form-group" style="margin-bottom: 0;">
@@ -87,7 +87,7 @@
                                 Klik di Sini untuk Memilih Foto
                             </p>
                             <span style="font-size: 0.82rem; color: #64748b;">
-                                Atau tarik &amp; lepas (drag &amp; drop) foto langsung dengan mouse (JPG, PNG, WEBP)
+                                Atau tarik &amp; lepas foto (JPG, PNG, WEBP, maks. 2MB per foto)
                             </span>
                         </div>
 
@@ -191,6 +191,10 @@ $(document).ready(function() {
     function addFilesToPreview(files) {
         files.forEach((file) => {
             if (!file.type.startsWith('image/')) return;
+            if (file.size > 2 * 1024 * 1024) {
+                alert(file.name + ' melebihi batas 2MB dan tidak ditambahkan.');
+                return;
+            }
             const reader = new FileReader();
             reader.onload = function(evt) {
                 const card = document.createElement('div');
@@ -225,11 +229,20 @@ $(document).ready(function() {
         photoIndex++;
 
         input.addEventListener('change', function(e) {
-            const files = Array.from(e.target.files);
+            const files = Array.from(e.target.files).filter(file => {
+                if (file.size > 2 * 1024 * 1024) {
+                    alert(file.name + ' melebihi batas 2MB dan tidak ditambahkan.');
+                    return false;
+                }
+                return true;
+            });
             if (files.length === 0) {
                 input.remove();
                 return;
             }
+            const dataTransfer = new DataTransfer();
+            files.forEach(file => dataTransfer.items.add(file));
+            input.files = dataTransfer.files;
             addFilesToPreview(files);
             inputsContainer.appendChild(input);
         });
@@ -269,7 +282,14 @@ $(document).ready(function() {
 
     dropArea.addEventListener('drop', function(e) {
         const dt = e.dataTransfer;
-        const files = Array.from(dt.files).filter(f => f.type.startsWith('image/'));
+        const files = Array.from(dt.files).filter(f => {
+            if (!f.type.startsWith('image/')) return false;
+            if (f.size > 2 * 1024 * 1024) {
+                alert(f.name + ' melebihi batas 2MB dan tidak ditambahkan.');
+                return false;
+            }
+            return true;
+        });
         if (files.length === 0) return;
 
         const input = document.createElement('input');

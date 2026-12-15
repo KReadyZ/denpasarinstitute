@@ -75,7 +75,7 @@ class AuthController extends Controller
             'provinsi'         => 'nullable|string|max:100',
             'institution'      => 'nullable|string|max:255',
             'position'         => 'nullable|string|max:255',
-            'foto'             => 'nullable|image|max:4096',
+            'foto'             => 'nullable|image|max:2048',
             'cv_file'          => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:4096',
             'bukti_kontribusi' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:4096',
         ]);

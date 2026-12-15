@@ -80,7 +80,7 @@ class SiteSettingController extends Controller
         // Handle upload Popup Banner
         if ($request->hasFile('popup_banner_image')) {
             $request->validate([
-                'popup_banner_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
+                'popup_banner_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             ]);
             $file = $request->file('popup_banner_image');
             $filename = 'banner_popup_' . time() . '.' . $file->getClientOriginalExtension();

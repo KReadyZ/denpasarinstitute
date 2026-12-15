@@ -47,8 +47,8 @@ class DivisiSectionController extends Controller
             'content' => 'required|string',
             'design_style' => 'required|in:light,dark,accent',
             'position_after' => 'required|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:10240',
-            'slider_images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:10240',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'slider_images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             'urutan' => 'nullable|integer|min:0',
             'is_active' => 'nullable|boolean',
         ]);
@@ -113,8 +113,8 @@ class DivisiSectionController extends Controller
             'content' => 'required|string',
             'design_style' => 'required|in:light,dark,accent',
             'position_after' => 'required|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:10240',
-            'slider_images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:10240',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'slider_images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             'urutan' => 'nullable|integer|min:0',
             'is_active' => 'nullable|boolean',
         ]);

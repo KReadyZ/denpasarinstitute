@@ -84,7 +84,7 @@ class PartnershipSubmissionController extends Controller
             'kategori'  => 'nullable|string|max:100',
             'website'   => 'nullable|string|max:255',
             'link_gmap' => 'nullable|string',
-            'logo'      => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:3072',
+            'logo'      => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:2048',
             'status'    => 'required|in:pending,approved,rejected',
             'urutan'    => 'nullable|integer',
         ]);
@@ -155,7 +155,7 @@ class PartnershipSubmissionController extends Controller
             'kategori'  => 'nullable|string|max:100',
             'website'   => 'nullable|string|max:255',
             'link_gmap' => 'nullable|string',
-            'logo'      => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:3072',
+            'logo'      => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:2048',
             'status'    => 'required|in:pending,approved,rejected',
             'urutan'    => 'nullable|integer',
         ]);

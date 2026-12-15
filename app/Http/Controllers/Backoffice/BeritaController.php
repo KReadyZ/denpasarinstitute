@@ -44,7 +44,7 @@ class BeritaController extends Controller
             'content'       => 'required|string',
             'published_at'  => 'nullable|date',
             'views'         => 'nullable|integer|min:0',
-            'image'         => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:10240',
+            'image'         => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:2048',
             'image_caption' => 'nullable|string|max:255',
         ]);
 
@@ -110,7 +110,7 @@ class BeritaController extends Controller
             'content'       => 'required|string',
             'published_at'  => 'nullable|date',
             'views'         => 'nullable|integer|min:0',
-            'image'         => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:10240',
+            'image'         => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:2048',
             'image_caption' => 'nullable|string|max:255',
         ]);
 

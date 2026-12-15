@@ -41,7 +41,7 @@ class ProfileController extends Controller
             'address' => 'nullable|string|max:500',
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
-            'background' => 'nullable|image|mimes:jpeg,png,jpg|max:4096',
+            'background' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'position' => 'nullable|string|max:255',
             'institution' => 'nullable|string|max:255',
             'bio' => 'nullable|string|max:2000',

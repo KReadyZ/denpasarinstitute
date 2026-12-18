@@ -590,6 +590,10 @@
   $holderBri = \App\Models\SiteSetting::get('bank_bri_holder', 'Denpasar Institute');
   $rekBpd = \App\Models\SiteSetting::get('bank_bpd_bali_rek', '');
   $holderBpd = \App\Models\SiteSetting::get('bank_bpd_bali_holder', 'Denpasar Institute');
+  $showBca = \App\Models\SiteSetting::get('bank_bca_visible', '1') === '1' && !empty($rekBca);
+  $showMandiri = \App\Models\SiteSetting::get('bank_mandiri_visible', '1') === '1' && !empty($rekMandiri);
+  $showBri = \App\Models\SiteSetting::get('bank_bri_visible', '1') === '1' && !empty($rekBri);
+  $showBpd = \App\Models\SiteSetting::get('bank_bpd_bali_visible', '1') === '1' && !empty($rekBpd);
   $qrisTitle = \App\Models\SiteSetting::get('qris_title', 'QRIS Resmi Denpasar Institute (NMID: ID102003891829)');
   $qrisDesc = \App\Models\SiteSetting::get('qris_desc', 'Menerima pembayaran dari seluruh aplikasi m-Banking (BCA, Mandiri, BNI, BRI, dll) serta E-Wallet (GoPay, OVO, Dana, ShopeePay, LinkAja).');
   $qrisImage = \App\Models\SiteSetting::get('qris_image');
@@ -652,23 +656,36 @@
         <h3 class="form-section-title">Data Pribadi</h3>
 
         <div class="form-row">
-          <div class="form-group @error('nama_lengkap') error @enderror">
-            <label>
-              Nama Lengkap
+          <div class="form-group @error('nama_depan') error @enderror">
+            <label for="nama_depan">
+              Nama Depan
               <span class="required">*</span>
             </label>
             <input
               type="text"
-              name="nama_lengkap"
-              value="{{ old('nama_lengkap') }}"
-              placeholder="Masukkan nama lengkap Anda"
+              id="nama_depan"
+              name="nama_depan"
+              value="{{ old('nama_depan') }}"
+              placeholder="Masukkan nama depan Anda"
+              autocomplete="given-name"
+              maxlength="127"
               required
             >
-            @error('nama_lengkap')
+            @error('nama_depan')
               <div class="error-message"><i class="fas fa-times-circle"></i> {{ $message }}</div>
             @enderror
           </div>
 
+          <div class="form-group @error('nama_belakang') error @enderror">
+            <label for="nama_belakang">Nama Belakang <small>(opsional)</small></label>
+            <input type="text" id="nama_belakang" name="nama_belakang" value="{{ old('nama_belakang') }}" placeholder="Masukkan nama belakang Anda" autocomplete="family-name" maxlength="127">
+            @error('nama_belakang')
+              <div class="error-message"><i class="fas fa-times-circle"></i> {{ $message }}</div>
+            @enderror
+          </div>
+        </div>
+
+        <div class="form-row full">
           <div class="form-group @error('hp_wa') error @enderror">
             <label>
               Nomor HP/WhatsApp
@@ -859,16 +876,17 @@
                 </div>
 
                 {{-- Opsi Rekening Bank Alternatif (BCA, Mandiri, BRI, BPD Bali) --}}
+                @if($showBca || $showMandiri || $showBri || $showBpd)
                 <div class="mt-2 text-end">
                   <a class="btn btn-link btn-sm text-decoration-none text-muted p-0 small fw-semibold" data-bs-toggle="collapse" href="#collapseBankLain" role="button" aria-expanded="false" aria-controls="collapseBankLain">
-                    <i class="fas fa-wallet text-secondary me-1"></i> Lihat Pilihan Rekening Bank Lain (BCA, Mandiri, BRI) <i class="fas fa-chevron-down ms-1" style="font-size: 0.7rem;"></i>
+                    <i class="fas fa-wallet text-secondary me-1"></i> Lihat Pilihan Rekening Bank Lain <i class="fas fa-chevron-down ms-1" style="font-size: 0.7rem;"></i>
                   </a>
                 </div>
 
                 <div class="collapse mt-2" id="collapseBankLain">
                   <div class="d-flex flex-column gap-2">
                     {{-- Bank BCA --}}
-                    @if(!empty($rekBca))
+                    @if($showBca)
                     <div class="p-2.5 rounded-2 bg-white border d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-left: 3px solid #005baa !important;">
                       <div class="d-flex align-items-center gap-2.5">
                         <div class="bg-white p-1.5 rounded border d-flex align-items-center justify-content-center flex-shrink-0" style="width: 85px; height: 42px;">
@@ -889,7 +907,7 @@
                     @endif
 
                     {{-- Bank Mandiri --}}
-                    @if(!empty($rekMandiri))
+                    @if($showMandiri)
                     <div class="p-2.5 rounded-2 bg-white border d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-left: 3px solid #003057 !important;">
                       <div class="d-flex align-items-center gap-2.5">
                         <div class="bg-white p-1.5 rounded border d-flex align-items-center justify-content-center flex-shrink-0" style="width: 85px; height: 42px;">
@@ -910,7 +928,7 @@
                     @endif
 
                     {{-- Bank BRI --}}
-                    @if(!empty($rekBri))
+                    @if($showBri)
                     <div class="p-2.5 rounded-2 bg-white border d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-left: 3px solid #00529c !important;">
                       <div class="d-flex align-items-center gap-2.5">
                         <div class="bg-white p-1.5 rounded border d-flex align-items-center justify-content-center flex-shrink-0" style="width: 85px; height: 42px;">
@@ -931,7 +949,7 @@
                     @endif
 
                     {{-- Bank BPD Bali --}}
-                    @if(!empty($rekBpd))
+                    @if($showBpd)
                     <div class="p-2.5 rounded-2 bg-white border d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-left: 3px solid #d97706 !important;">
                       <div class="d-flex align-items-center gap-2.5">
                         <div class="bg-white p-1.5 rounded border d-flex align-items-center justify-content-center flex-shrink-0" style="width: 85px; height: 42px;">
@@ -952,6 +970,7 @@
                     @endif
                   </div>
                 </div>
+                @endif
               </div>
 
               {{-- Instruksi QRIS --}}

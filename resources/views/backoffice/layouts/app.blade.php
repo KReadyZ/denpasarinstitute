@@ -752,7 +752,7 @@
     <div class="nav-section">Pengguna &amp; Akses</div>
     @if(auth()->check() && auth()->user()->role === 'superadmin')
     <a href="{{ route('backoffice.admin-management.index') }}" class="{{ request()->routeIs('backoffice.admin-management.*') ? 'active' : '' }}">
-      <i class="fas fa-user-shield"></i> Kelola Admin &amp; Finance
+      <i class="fas fa-user-shield"></i> Kelola Admin &amp; Role
     </a>
     @endif
     <a href="{{ route('backoffice.users.index') }}" class="{{ request()->routeIs('backoffice.users.*') ? 'active' : '' }}">
@@ -810,6 +810,91 @@
       <i class="fas fa-comment-dots"></i> Testimoni
     </a>
 
+    @if(auth()->check() && auth()->user()->role === 'superadmin')
+    <div class="nav-section">E-Journal</div>
+    @php
+      $ejDraftCount = 0;
+      $ejAppCount = 0;
+      try {
+        if (\Illuminate\Support\Facades\Schema::hasTable('ejournal_journals')) {
+          $ejDraftCount = \App\Models\Ejournal\EjournalJournal::where('is_published', false)->count();
+        }
+        if (\Illuminate\Support\Facades\Schema::hasTable('ejournal_manager_applications')) {
+          $ejAppCount = \App\Models\Ejournal\EjournalManagerApplication::count();
+        }
+      } catch (\Throwable $e) {}
+    @endphp
+    <a href="{{ route('backoffice.ejournal.journals.index') }}" class="{{ request()->routeIs('backoffice.ejournal.journals.*') ? 'active' : '' }}" style="display:flex;align-items:center;justify-content:space-between;">
+      <span><i class="fas fa-book-open"></i> Jurnal &amp; Reputable</span>
+      @if($ejDraftCount > 0)
+        <span class="badge" style="background:#f59e0b;color:#111;font-size:0.68rem;padding:2px 7px;border-radius:10px;">{{ $ejDraftCount }} Draft</span>
+      @endif
+    </a>
+    <a href="{{ route('backoffice.ejournal.categories.index') }}" class="{{ request()->routeIs('backoffice.ejournal.categories.*') ? 'active' : '' }}">
+      <i class="fas fa-folder-open"></i> Kategori Jurnal
+    </a>
+    <a href="{{ route('backoffice.ejournal.proceedings.index') }}" class="{{ request()->routeIs('backoffice.ejournal.proceedings.*') ? 'active' : '' }}">
+      <i class="fas fa-book"></i> Prosiding
+    </a>
+    <a href="{{ route('backoffice.ejournal.team.index') }}" class="{{ request()->routeIs('backoffice.ejournal.team.*') ? 'active' : '' }}">
+      <i class="fas fa-users-rectangle"></i> Tim Pengelola
+    </a>
+    <a href="{{ route('backoffice.ejournal.applications.index') }}" class="{{ request()->routeIs('backoffice.ejournal.applications.*') ? 'active' : '' }}" style="display:flex;align-items:center;justify-content:space-between;">
+      <span><i class="fas fa-user-plus"></i> Pendaftar Pengelola</span>
+      @if($ejAppCount > 0)
+        <span class="badge" style="background:#0ea5e9;color:#fff;font-size:0.68rem;padding:2px 7px;border-radius:10px;">{{ $ejAppCount }}</span>
+      @endif
+    </a>
+    <a href="{{ route('backoffice.ejournal.settings.index') }}" class="{{ request()->routeIs('backoffice.ejournal.settings.*') ? 'active' : '' }}">
+      <i class="fas fa-cog"></i> Pengaturan E-Journal
+    </a>
+    <a href="{{ route('ejournal.home') }}" target="_blank">
+      <i class="fas fa-external-link-alt text-warning"></i> Lihat Portal E-Journal
+    </a>
+    @endif
+
+    @elseif(auth()->check() && auth()->user()->role === 'jurnal')
+    <div class="nav-section">E-Journal</div>
+    @php
+      $ejDraftCount = 0;
+      $ejAppCount = 0;
+      try {
+        if (\Illuminate\Support\Facades\Schema::hasTable('ejournal_journals')) {
+          $ejDraftCount = \App\Models\Ejournal\EjournalJournal::where('is_published', false)->count();
+        }
+        if (\Illuminate\Support\Facades\Schema::hasTable('ejournal_manager_applications')) {
+          $ejAppCount = \App\Models\Ejournal\EjournalManagerApplication::count();
+        }
+      } catch (\Throwable $e) {}
+    @endphp
+    <a href="{{ route('backoffice.ejournal.journals.index') }}" class="{{ request()->routeIs('backoffice.ejournal.journals.*') ? 'active' : '' }}" style="display:flex;align-items:center;justify-content:space-between;">
+      <span><i class="fas fa-book-open"></i> Jurnal &amp; Reputable</span>
+      @if($ejDraftCount > 0)
+        <span class="badge" style="background:#f59e0b;color:#111;font-size:0.68rem;padding:2px 7px;border-radius:10px;">{{ $ejDraftCount }} Draft</span>
+      @endif
+    </a>
+    <a href="{{ route('backoffice.ejournal.categories.index') }}" class="{{ request()->routeIs('backoffice.ejournal.categories.*') ? 'active' : '' }}">
+      <i class="fas fa-folder-open"></i> Kategori Jurnal
+    </a>
+    <a href="{{ route('backoffice.ejournal.proceedings.index') }}" class="{{ request()->routeIs('backoffice.ejournal.proceedings.*') ? 'active' : '' }}">
+      <i class="fas fa-book"></i> Prosiding
+    </a>
+    <a href="{{ route('backoffice.ejournal.team.index') }}" class="{{ request()->routeIs('backoffice.ejournal.team.*') ? 'active' : '' }}">
+      <i class="fas fa-users-rectangle"></i> Tim Pengelola
+    </a>
+    <a href="{{ route('backoffice.ejournal.applications.index') }}" class="{{ request()->routeIs('backoffice.ejournal.applications.*') ? 'active' : '' }}" style="display:flex;align-items:center;justify-content:space-between;">
+      <span><i class="fas fa-user-plus"></i> Pendaftar Pengelola</span>
+      @if($ejAppCount > 0)
+        <span class="badge" style="background:#0ea5e9;color:#fff;font-size:0.68rem;padding:2px 7px;border-radius:10px;">{{ $ejAppCount }}</span>
+      @endif
+    </a>
+    <a href="{{ route('backoffice.ejournal.settings.index') }}" class="{{ request()->routeIs('backoffice.ejournal.settings.*') ? 'active' : '' }}">
+      <i class="fas fa-cog"></i> Pengaturan E-Journal
+    </a>
+    <a href="{{ route('ejournal.home') }}" target="_blank">
+      <i class="fas fa-external-link-alt text-warning"></i> Lihat Portal E-Journal
+    </a>
+
     @elseif(auth()->check() && auth()->user()->role === 'finance')
     <div class="nav-section">Manajemen Keuangan</div>
     <a href="{{ route('backoffice.cashflow.index') }}" class="{{ request()->routeIs('backoffice.cashflow.index') || request()->routeIs('backoffice.cashflow.create') || request()->routeIs('backoffice.cashflow.edit') ? 'active' : '' }}">
@@ -849,7 +934,7 @@
       <div class="sidebar-avatar">{{ strtoupper(substr(auth()->user()->name ?? 'U', 0, 1)) }}</div>
       <div class="sidebar-user-info">
         <span>{{ auth()->user()->name ?? 'User' }}</span>
-        <small>{{ ucfirst(auth()->user()->role ?? 'Admin') }}</small>
+        <small>{{ match(auth()->user()->role ?? '') { 'superadmin' => 'Super Admin', 'admin' => 'Admin DI', 'finance' => 'Admin Finance', 'jurnal' => 'Admin Jurnal', default => ucfirst(auth()->user()->role ?? 'Admin') } }}</small>
       </div>
     </div>
     <form method="POST" action="{{ route('backoffice.logout') }}">

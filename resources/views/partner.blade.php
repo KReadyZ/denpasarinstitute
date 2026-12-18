@@ -526,7 +526,7 @@
                     'tag' => 'Kemitraan Global',
                     'icon' => 'fa-globe-asia',
                     'description' => 'Memfasilitasi kerja sama internasional dalam bidang pendidikan, penelitian, pertukaran akademik, pengembangan SDM, dan kegiatan kolaboratif lintas negara.',
-                    'image' => 'image/partners/kemitraan-global.png',
+                    'image' => null,
                     'link_url' => '/partner-with-di/global-partnership',
                     'link_text' => 'Learn more',
                 ],

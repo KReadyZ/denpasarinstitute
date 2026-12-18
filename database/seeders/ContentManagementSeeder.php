@@ -21,12 +21,12 @@ class ContentManagementSeeder extends Seeder
             ['title' => 'Divisi', 'url' => '/#divisi-detail', 'location' => 'navbar_left', 'order' => 2, 'target' => '_self', 'is_active' => true],
             ['title' => 'Konsultan', 'url' => '/konsultan', 'location' => 'navbar_left', 'order' => 3, 'target' => '_self', 'is_active' => true],
             ['title' => 'GRCS Club', 'url' => '/grcs-club', 'location' => 'navbar_left', 'order' => 4, 'target' => '_self', 'is_active' => true],
-            ['title' => 'Bursa SDM', 'url' => '/bursa-sdm', 'location' => 'navbar_left', 'order' => 5, 'target' => '_self', 'is_active' => true],
+            ['title' => 'E-Journal', 'url' => '/ejournal', 'location' => 'navbar_left', 'order' => 5, 'target' => '_self', 'is_active' => true],
 
             // Navbar Right
             ['title' => 'Partners', 'url' => '/partner-with-di', 'location' => 'navbar_right', 'order' => 1, 'target' => '_self', 'is_active' => true],
             ['title' => 'News & Event', 'url' => '/berita', 'location' => 'navbar_right', 'order' => 2, 'target' => '_self', 'is_active' => true],
-            ['title' => 'E-Journal', 'url' => 'https://ejournal.denpasarinstitute.com', 'location' => 'navbar_right', 'order' => 3, 'target' => '_blank', 'is_active' => true],
+            ['title' => 'Bursa SDM', 'url' => '/bursa-sdm', 'location' => 'navbar_right', 'order' => 3, 'target' => '_self', 'is_active' => true],
             ['title' => 'FAQ', 'url' => '/faq', 'location' => 'navbar_right', 'order' => 4, 'target' => '_self', 'is_active' => true],
 
             // Footer Komunitas
@@ -34,7 +34,7 @@ class ContentManagementSeeder extends Seeder
             ['title' => 'Konsultan', 'url' => '/konsultan', 'location' => 'footer_komunitas', 'order' => 2, 'target' => '_self', 'is_active' => true],
             ['title' => 'Bursa SDM', 'url' => '/bursa-sdm', 'location' => 'footer_komunitas', 'order' => 3, 'target' => '_self', 'is_active' => true],
             ['title' => 'Partners', 'url' => '/partner-with-di', 'location' => 'footer_komunitas', 'order' => 4, 'target' => '_self', 'is_active' => true],
-            ['title' => 'E-Journal', 'url' => 'https://ejournal.denpasarinstitute.com', 'location' => 'footer_komunitas', 'order' => 5, 'target' => '_blank', 'is_active' => true],
+            ['title' => 'E-Journal', 'url' => '/ejournal', 'location' => 'footer_komunitas', 'order' => 5, 'target' => '_self', 'is_active' => true],
             ['title' => 'News & Event', 'url' => '/berita', 'location' => 'footer_komunitas', 'order' => 6, 'target' => '_self', 'is_active' => true],
             ['title' => 'FAQ', 'url' => '/faq', 'location' => 'footer_komunitas', 'order' => 7, 'target' => '_self', 'is_active' => true],
             ['title' => 'Research Sharing', 'url' => '/#news', 'location' => 'footer_komunitas', 'order' => 8, 'target' => '_self', 'is_active' => true],
@@ -156,7 +156,7 @@ class ContentManagementSeeder extends Seeder
                 'tag' => 'Kemitraan Global',
                 'icon' => 'fa-globe-asia',
                 'description' => 'Memfasilitasi kerja sama internasional dalam bidang pendidikan, penelitian, pertukaran akademik, pengembangan SDM, dan kegiatan kolaboratif lintas negara.',
-                'image' => 'image/partners/kemitraan-global.png',
+                'image' => null,
                 'link_url' => '/divisi/divisi-kerja-sama-dan-hi',
                 'link_text' => 'Learn more',
                 'order' => 5,

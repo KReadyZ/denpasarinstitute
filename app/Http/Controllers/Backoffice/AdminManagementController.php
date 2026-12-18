@@ -23,9 +23,9 @@ class AdminManagementController extends Controller
         $staffRoles = Role::internal()->orderBy('order')->orderBy('id')->get();
         $availableSlugs = $staffRoles->pluck('slug')->toArray();
 
-        // Jika tabel roles belum memiliki data, fallback ke role inti
+        // Jika tabel roles belum memiliki data, fallback ke 4 role inti
         if (empty($availableSlugs)) {
-            $availableSlugs = ['superadmin', 'admin', 'finance'];
+            $availableSlugs = ['superadmin', 'admin', 'finance', 'jurnal'];
         }
 
         $query = User::whereIn('role', $availableSlugs)->with('roleModel');

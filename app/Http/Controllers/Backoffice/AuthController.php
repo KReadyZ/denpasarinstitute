@@ -12,7 +12,13 @@ class AuthController extends Controller
 {
     public function showLogin()
     {
-        if (Auth::check()) return redirect()->route('backoffice.dashboard');
+        if (Auth::check()) {
+            $role = Auth::user()->role;
+            if ($role === 'finance') return redirect()->route('backoffice.cashflow.index');
+            if ($role === 'jurnal')  return redirect()->route('backoffice.ejournal.journals.index');
+            if ($role === 'admin')   return redirect()->route('backoffice.admission.index');
+            return redirect()->route('backoffice.dashboard');
+        }
         return view('backoffice.auth.login');
     }
 
@@ -49,6 +55,12 @@ class AuthController extends Controller
             $request->session()->regenerate();
             if ($user->role === 'finance') {
                 return redirect()->route('backoffice.cashflow.index');
+            }
+            if ($user->role === 'jurnal') {
+                return redirect()->route('backoffice.ejournal.journals.index');
+            }
+            if ($user->role === 'admin') {
+                return redirect()->route('backoffice.admission.index');
             }
 
             return redirect()->route('backoffice.dashboard');

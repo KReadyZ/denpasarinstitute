@@ -33,7 +33,8 @@ class AdmissionController extends Controller
     {
         // Validasi input
         $validated = $request->validate([
-            'nama_lengkap' => 'required|string|max:255',
+            'nama_depan' => 'required|string|max:127',
+            'nama_belakang' => 'nullable|string|max:127',
             'hp_wa' => 'required|string|max:30',
             'email' => 'required|email|max:255|unique:admissions,email',
             'program_name' => 'nullable|string|max:255',
@@ -48,7 +49,7 @@ class AdmissionController extends Controller
             'sumber_informasi' => 'nullable|array',
             'sumber_informasi.*' => 'string',
         ], [
-            'nama_lengkap.required' => 'Nama lengkap harus diisi.',
+            'nama_depan.required' => 'Nama depan harus diisi.',
             'hp_wa.required' => 'Nomor HP/WA harus diisi.',
             'email.required' => 'Email harus diisi.',
             'email.email' => 'Format email tidak valid.',
@@ -56,6 +57,9 @@ class AdmissionController extends Controller
             'bukti_bayar_pendaftaran.mimes' => 'File harus berformat PDF, JPG, JPEG, atau PNG.',
             'bukti_bayar_program.mimes' => 'File harus berformat PDF, JPG, JPEG, atau PNG.',
         ]);
+
+        $validated['nama_lengkap'] = trim($validated['nama_depan'] . ' ' . ($validated['nama_belakang'] ?? ''));
+        unset($validated['nama_depan'], $validated['nama_belakang']);
 
         // Upload bukti pembayaran pendaftaran
         if ($request->hasFile('bukti_bayar_pendaftaran')) {

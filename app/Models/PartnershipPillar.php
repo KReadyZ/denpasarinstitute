@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class PartnershipPillar extends Model
 {
+    use \App\Models\Concerns\HidesRemovedPhoto;
     protected $fillable = [
         'number',
         'title',

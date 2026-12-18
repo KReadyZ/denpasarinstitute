@@ -10,6 +10,7 @@
   // 1. Ambil foto-foto galeri yang diunggah dari Backoffice (slider_images)
   if (!empty($section->slider_images) && is_array($section->slider_images)) {
       foreach ($section->slider_images as $sImg) {
+          if (!$section->visiblePhoto($sImg)) continue;
           $sAsset = asset('storage/' . $sImg);
           if (!in_array($sAsset, $keunggulanPhotos)) {
               $keunggulanPhotos[] = $sAsset;

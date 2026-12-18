@@ -1081,12 +1081,12 @@
       (object)['title' => 'Divisi', 'url' => '/#divisi-detail', 'target' => '_self'],
       (object)['title' => 'Konsultan', 'url' => '/konsultan', 'target' => '_self'],
       (object)['title' => 'GRCS Club', 'url' => '/grcs-club', 'target' => '_self'],
-      (object)['title' => 'Bursa SDM', 'url' => '/bursa-sdm', 'target' => '_self'],
+      (object)['title' => 'E-Journal', 'url' => '/ejournal', 'target' => '_self'],
     ]);
     $navRight = collect([
       (object)['title' => 'Partners', 'url' => '/partner-with-di', 'target' => '_self'],
       (object)['title' => 'News & Event', 'url' => '/berita', 'target' => '_self'],
-      (object)['title' => 'E-Journal', 'url' => 'https://ejournal.denpasarinstitute.com', 'target' => '_blank'],
+      (object)['title' => 'Bursa SDM', 'url' => '/bursa-sdm', 'target' => '_self'],
       (object)['title' => 'FAQ', 'url' => '/faq', 'target' => '_self'],
     ]);
   }
@@ -1109,7 +1109,7 @@
       (object)['title' => 'Konsultan', 'url' => '/konsultan', 'target' => '_self'],
       (object)['title' => 'Bursa SDM', 'url' => '/bursa-sdm', 'target' => '_self'],
       (object)['title' => 'Partners', 'url' => '/partner-with-di', 'target' => '_self'],
-      (object)['title' => 'E-Journal', 'url' => 'https://ejournal.denpasarinstitute.com', 'target' => '_blank'],
+      (object)['title' => 'E-Journal', 'url' => '/ejournal', 'target' => '_self'],
       (object)['title' => 'News & Event', 'url' => '/berita', 'target' => '_self'],
       (object)['title' => 'FAQ', 'url' => '/faq', 'target' => '_self'],
       (object)['title' => 'Research Sharing', 'url' => '/#news', 'target' => '_self'],

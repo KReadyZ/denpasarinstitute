@@ -393,7 +393,20 @@
                     <div class="card-body p-4">
                         <div class="alert alert-info py-2 px-3 small mb-3">
                             <i class="fas fa-info-circle mr-1"></i>
-                            <strong>Catatan:</strong> Saat ini form pendaftaran publik dikhususkan menampilkan <strong>Bank BNI</strong> sebagai rekening resmi transfer. Anda dapat mengubah nomor rekening dan atas nama BNI di bawah ini kapan saja. Rekening lainnya (BCA, Mandiri, BRI) tetap tersimpan sebagai data rekening alternatif lembaga.
+                            <strong>Catatan:</strong> Bank BNI adalah rekening utama. Pilih rekening alternatif yang ingin ditampilkan pada formulir pendaftaran; rekening yang disembunyikan tetap tersimpan di sini.
+                        </div>
+
+                        <div class="border rounded p-3 mb-3">
+                            <div class="font-weight-bold mb-2">Tampilkan rekening bank alternatif di formulir</div>
+                            <div class="d-flex flex-wrap" style="gap: 12px 24px;">
+                                @foreach(['bca' => 'BCA', 'mandiri' => 'Mandiri', 'bri' => 'BRI', 'bpd_bali' => 'BPD Bali'] as $bankKey => $bankLabel)
+                                    <div class="form-check">
+                                        <input type="hidden" name="bank_{{ $bankKey }}_visible" value="0">
+                                        <input class="form-check-input" type="checkbox" id="bank_{{ $bankKey }}_visible" name="bank_{{ $bankKey }}_visible" value="1" {{ old('bank_' . $bankKey . '_visible', $settings['bank_' . $bankKey . '_visible'] ?? '1') == '1' ? 'checked' : '' }}>
+                                        <label class="form-check-label" for="bank_{{ $bankKey }}_visible">{{ $bankLabel }}</label>
+                                    </div>
+                                @endforeach
+                            </div>
                         </div>
 
                         <div class="row g-3">

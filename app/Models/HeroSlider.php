@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class HeroSlider extends Model
 {
+    use \App\Models\Concerns\HidesRemovedPhoto;
     protected $fillable = [
         'title', 'subtitle', 'background_image', 'logo_image',
         'button_text', 'button_url', 'stats', 'order',

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class DivisiSection extends Model
 {
+    use \App\Models\Concerns\HidesRemovedPhoto;
     protected $fillable = [
         'divisi_id',
         'section_name',

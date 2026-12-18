@@ -4,7 +4,7 @@
 
 @section('content')
 
-<section class="divisi-hero" style="background-image: url('{{ $divisi->background_image ? asset('storage/' . $divisi->background_image) : asset('images/default-hero.jpg') }}');">
+<section class="divisi-hero" style="background-image: url('{{ $divisi->background_image ? asset('storage/' . $divisi->background_image) : asset('image/partner-hero-bg.jpg') }}');">
   <div class="hero-overlay"></div>
   <div class="hero-content">
     <h1 class="hero-title reveal">{{ $divisi->header ?: $divisi->nama }}</h1>

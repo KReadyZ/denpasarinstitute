@@ -816,10 +816,10 @@
       $ejDraftCount = 0;
       $ejAppCount = 0;
       try {
-        if (\Illuminate\Support\Facades\Schema::hasTable('ejournal_journals')) {
+        if (\Illuminate\Support\Facades\Schema::connection('ejournal')->hasTable('journals')) {
           $ejDraftCount = \App\Models\Ejournal\EjournalJournal::where('is_published', false)->count();
         }
-        if (\Illuminate\Support\Facades\Schema::hasTable('ejournal_manager_applications')) {
+        if (\Illuminate\Support\Facades\Schema::connection('ejournal')->hasTable('journal_manager_applications')) {
           $ejAppCount = \App\Models\Ejournal\EjournalManagerApplication::count();
         }
       } catch (\Throwable $e) {}
@@ -859,10 +859,10 @@
       $ejDraftCount = 0;
       $ejAppCount = 0;
       try {
-        if (\Illuminate\Support\Facades\Schema::hasTable('ejournal_journals')) {
+        if (\Illuminate\Support\Facades\Schema::connection('ejournal')->hasTable('journals')) {
           $ejDraftCount = \App\Models\Ejournal\EjournalJournal::where('is_published', false)->count();
         }
-        if (\Illuminate\Support\Facades\Schema::hasTable('ejournal_manager_applications')) {
+        if (\Illuminate\Support\Facades\Schema::connection('ejournal')->hasTable('journal_manager_applications')) {
           $ejAppCount = \App\Models\Ejournal\EjournalManagerApplication::count();
         }
       } catch (\Throwable $e) {}

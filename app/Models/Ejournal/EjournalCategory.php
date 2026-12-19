@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class EjournalCategory extends Model
 {
-    protected $table = 'ejournal_categories';
+    protected $connection = 'ejournal';
+
+    protected $table = 'categories';
 
     protected $fillable = ['name', 'sort_order'];
 

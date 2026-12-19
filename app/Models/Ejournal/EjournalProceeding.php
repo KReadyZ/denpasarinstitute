@@ -10,7 +10,9 @@ class EjournalProceeding extends Model
 {
     use HasIndexingLinks;
 
-    protected $table = 'ejournal_proceedings';
+    protected $connection = 'ejournal';
+
+    protected $table = 'proceedings';
 
     protected $fillable = [
         'category_id',

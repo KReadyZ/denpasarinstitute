@@ -102,7 +102,7 @@ class PortalController extends Controller
             'roles' => ['nullable', 'array'],
             'roles.*' => ['string', Rule::in(EjournalManagerApplication::ROLE_OPTIONS)],
             'journals' => ['nullable', 'array'],
-            'journals.*' => ['integer', Rule::exists('ejournal_journals', 'id')->where('is_published', true)],
+            'journals.*' => ['integer', Rule::exists('ejournal.journals', 'id')->where('is_published', true)],
             'short_profile' => ['nullable', 'string', 'max:5000'],
             'photo' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:9216'],
             'orcid_id' => ['nullable', 'string', 'max:100'],
@@ -126,13 +126,13 @@ class PortalController extends Controller
             : [];
 
         $photoPath = $request->hasFile('photo')
-            ? $request->file('photo')->store('ejournal/manager-applications/photos', 'public')
+            ? $request->file('photo')->store('ejournal/manager-applications/photos', 'local')
             : null;
         $statementLetterPath = $request->hasFile('statement_letter')
-            ? $request->file('statement_letter')->store('ejournal/manager-applications/statement-letters', 'public')
+            ? $request->file('statement_letter')->store('ejournal/manager-applications/statement-letters', 'local')
             : null;
         $cvPath = $request->hasFile('cv')
-            ? $request->file('cv')->store('ejournal/manager-applications/cvs', 'public')
+            ? $request->file('cv')->store('ejournal/manager-applications/cvs', 'local')
             : null;
 
         EjournalManagerApplication::create([
@@ -170,7 +170,7 @@ class PortalController extends Controller
 
         $validated = $request->validateWithBag('reputableJournal', [
             'title' => ['required', 'string', 'max:255'],
-            'code' => ['required', 'string', 'max:255', 'unique:ejournal_journals,code'],
+            'code' => ['required', 'string', 'max:255', 'unique:ejournal.journals,code'],
             'issn' => ['nullable', 'string', 'max:255'],
             'publisher' => ['nullable', 'string', 'max:255'],
             'official_email' => ['nullable', 'email', 'max:255'],

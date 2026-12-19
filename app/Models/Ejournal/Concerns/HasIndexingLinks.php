@@ -83,6 +83,51 @@ trait HasIndexingLinks
         return $entries;
     }
 
+    /**
+     * Convert stored indexing_links into repeater row items for backoffice forms.
+     *
+     * @param  array<string, mixed>|null  $indexingLinks
+     * @return list<array{label: string, url: string}>
+     */
+    public static function indexingLinksToRepeaterItems(?array $indexingLinks): array
+    {
+        return array_map(
+            static fn (array $entry): array => [
+                'label' => $entry['label'],
+                'url' => $entry['url'],
+            ],
+            self::entriesFromIndexingLinks($indexingLinks),
+        );
+    }
+
+    /**
+     * Convert repeater row items back into the stored indexing_links map.
+     *
+     * @param  array<int|string, mixed>|null  $items
+     * @return array<string, string>|null
+     */
+    public static function repeaterItemsToIndexingLinks(?array $items): ?array
+    {
+        $links = [];
+
+        foreach ($items ?? [] as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+
+            $label = trim((string) ($item['label'] ?? ''));
+            $url = trim((string) ($item['url'] ?? ''));
+
+            if ($label === '' || $url === '') {
+                continue;
+            }
+
+            $links[self::normalizeIndexingKey($label)] = $url;
+        }
+
+        return $links !== [] ? $links : null;
+    }
+
     public static function indexingFilterOptions(iterable $records): array
     {
         $options = self::defaultIndexingOptions();

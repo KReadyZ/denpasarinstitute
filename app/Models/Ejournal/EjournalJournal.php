@@ -10,7 +10,9 @@ class EjournalJournal extends Model
 {
     use HasIndexingLinks;
 
-    protected $table = 'ejournal_journals';
+    protected $connection = 'ejournal';
+
+    protected $table = 'journals';
 
     public const INDEXING_OPTIONS = [
         'garuda' => 'Garuda',

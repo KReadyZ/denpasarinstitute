@@ -3,15 +3,20 @@
 namespace App\Http\Controllers\Backoffice;
 
 use App\Http\Controllers\Controller;
-use App\Models\HeroSlider;
-use App\Models\User;
-use App\Models\Statistic;
-use App\Models\Berita;
-use App\Models\Event;
 use App\Models\Admission;
+use App\Models\Berita;
 use App\Models\Divisi;
+use App\Models\Ejournal\EjournalCategory;
+use App\Models\Ejournal\EjournalJournal;
+use App\Models\Ejournal\EjournalManagerApplication;
+use App\Models\Ejournal\EjournalProceeding;
+use App\Models\Ejournal\EjournalTeamMember;
+use App\Models\Event;
+use App\Models\HeroSlider;
+use App\Models\Statistic;
 use App\Models\Testimonial;
-use App\Models\Cashflow;
+use App\Models\User;
+use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
 {
@@ -19,12 +24,16 @@ class DashboardController extends Controller
     {
         $user = auth()->user();
         $role = $user->role;
-        
+
         $data = [
             'user' => $user,
             'role' => $role,
+            'showSuperadminStats' => false,
+            'showKonsultanStats' => false,
+            'showGrcsStats' => false,
+            'showEjournalStats' => false,
         ];
-        
+
         if (in_array($role, ['superadmin', 'admin'])) {
             $data['totalSliders'] = HeroSlider::where('is_active', true)->count();
             $data['totalUsers'] = User::count();
@@ -40,25 +49,25 @@ class DashboardController extends Controller
             $data['totalAdmission'] = Admission::count();
             $data['totalAdmissionPending'] = Admission::where('status', 'pending')->count();
             $data['pendingKonsultanCount'] = User::where('role', 'konsultan')
-                ->where(function($q) {
+                ->where(function ($q) {
                     $q->where('verification_status', 'pending')
-                      ->orWhere(function($sub) {
-                          $sub->where('is_active', false)->whereNull('verification_status');
-                      });
+                        ->orWhere(function ($sub) {
+                            $sub->where('is_active', false)->whereNull('verification_status');
+                        });
                 })->count();
             $data['pendingGrcsCount'] = User::where('role', 'grcs')
-                ->where(function($q) {
+                ->where(function ($q) {
                     $q->where('verification_status', 'pending')
-                      ->orWhere(function($sub) {
-                          $sub->where('is_active', false)->whereNull('verification_status');
-                      });
+                        ->orWhere(function ($sub) {
+                            $sub->where('is_active', false)->whereNull('verification_status');
+                        });
                 })->count();
             $data['recentPendingKonsultan'] = User::where('role', 'konsultan')
-                ->where(function($q) {
+                ->where(function ($q) {
                     $q->where('verification_status', 'pending')
-                      ->orWhere(function($sub) {
-                          $sub->where('is_active', false)->whereNull('verification_status');
-                      });
+                        ->orWhere(function ($sub) {
+                            $sub->where('is_active', false)->whereNull('verification_status');
+                        });
                 })
                 ->orderBy('created_at', 'desc')
                 ->take(5)
@@ -70,10 +79,14 @@ class DashboardController extends Controller
             $data['recentBerita'] = Berita::orderBy('created_at', 'desc')->take(5)->get();
             $data['recentAdmission'] = Admission::orderBy('created_at', 'desc')->take(5)->get();
             $data['showSuperadminStats'] = true;
-            $data['showKonsultanStats'] = false;
-            $data['showGrcsStats'] = false;
         }
-        
+
+        if (in_array($role, ['superadmin', 'jurnal'])) {
+            $data['showEjournalStats'] = true;
+            $data['ejournalStats'] = $this->loadEjournalStats();
+            $data['recentEjournalApplications'] = $this->loadRecentEjournalApplications();
+        }
+
         if ($role === 'finance') {
             return redirect()->route('backoffice.cashflow.index');
         }
@@ -84,22 +97,78 @@ class DashboardController extends Controller
             $data['membershipExpiry'] = $user->berlaku_sd ?? null;
             $data['totalBeritaDraft'] = Berita::where('created_by', $user->id)->where('status', 'pending')->count();
             $data['totalBeritaPublished'] = Berita::where('created_by', $user->id)->where('status', 'approved')->count();
-            $data['showSuperadminStats'] = false;
             $data['showKonsultanStats'] = true;
-            $data['showGrcsStats'] = false;
         }
-        
+
         if ($role === 'grcs') {
             $data['profileCompletion'] = $user->profile_completion ?? 0;
             $data['membershipStatus'] = $user->membership_type ?? 'pending';
             $data['membershipExpiry'] = $user->berlaku_sd ?? null;
             $data['division'] = $user->position ?? 'Belum ditentukan';
             $data['totalAdmission'] = Admission::where('email', $user->email)->count();
-            $data['showSuperadminStats'] = false;
-            $data['showKonsultanStats'] = false;
             $data['showGrcsStats'] = true;
         }
-        
+
         return view('backoffice.dashboard', $data);
+    }
+
+    /**
+     * @return array<string, int|bool>
+     */
+    private function loadEjournalStats(): array
+    {
+        $stats = [
+            'available' => true,
+            'published_journals' => 0,
+            'reputable_journals' => 0,
+            'published_proceedings' => 0,
+            'draft_journals' => 0,
+            'total_applications' => 0,
+            'total_members' => 0,
+            'total_categories' => 0,
+        ];
+
+        try {
+            $schema = Schema::connection('ejournal');
+
+            if ($schema->hasTable('journals')) {
+                $stats['published_journals'] = EjournalJournal::where('is_published', true)->count();
+                $stats['reputable_journals'] = EjournalJournal::where('is_published', true)->where('is_reputable', true)->count();
+                $stats['draft_journals'] = EjournalJournal::where('is_published', false)->count();
+            }
+
+            if ($schema->hasTable('proceedings')) {
+                $stats['published_proceedings'] = EjournalProceeding::where('is_published', true)->count();
+            }
+
+            if ($schema->hasTable('journal_manager_applications')) {
+                $stats['total_applications'] = EjournalManagerApplication::count();
+            }
+
+            if ($schema->hasTable('team_members')) {
+                $stats['total_members'] = EjournalTeamMember::where('is_published', true)->count();
+            }
+
+            if ($schema->hasTable('categories')) {
+                $stats['total_categories'] = EjournalCategory::count();
+            }
+        } catch (\Throwable $e) {
+            $stats['available'] = false;
+        }
+
+        return $stats;
+    }
+
+    private function loadRecentEjournalApplications()
+    {
+        try {
+            if (Schema::connection('ejournal')->hasTable('journal_manager_applications')) {
+                return EjournalManagerApplication::orderByDesc('created_at')->take(5)->get();
+            }
+        } catch (\Throwable $e) {
+            // Return empty collection if ejournal database is unavailable.
+        }
+
+        return collect();
     }
 }

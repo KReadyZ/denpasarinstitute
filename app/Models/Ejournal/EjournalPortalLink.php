@@ -6,7 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class EjournalPortalLink extends Model
 {
-    protected $table = 'ejournal_portal_links';
+    protected $connection = 'ejournal';
+
+    protected $table = 'portal_links';
 
     protected $fillable = ['label', 'url', 'placement', 'sort_order', 'is_published'];
 

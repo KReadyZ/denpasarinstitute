@@ -3,10 +3,13 @@
 namespace App\Models\Ejournal;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class EjournalManagerApplication extends Model
 {
-    protected $table = 'ejournal_manager_applications';
+    protected $connection = 'ejournal';
+
+    protected $table = 'journal_manager_applications';
 
     public const array ROLE_OPTIONS = [
         'Editorial Board',
@@ -49,6 +52,30 @@ class EjournalManagerApplication extends Model
         return str_ends_with($journal->title, $suffix)
             ? $journal->title
             : $journal->title . $suffix;
+    }
+
+    public function fileDisk(string $column): ?string
+    {
+        $path = $this->{$column} ?? null;
+
+        if (! is_string($path) || $path === '') {
+            return null;
+        }
+
+        if (Storage::disk('local')->exists($path)) {
+            return 'local';
+        }
+
+        if (Storage::disk('public')->exists($path)) {
+            return 'public';
+        }
+
+        return null;
+    }
+
+    public function hasStoredFile(string $column): bool
+    {
+        return $this->fileDisk($column) !== null;
     }
 
     protected function casts(): array

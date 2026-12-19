@@ -7,7 +7,9 @@ use Illuminate\Support\Facades\Storage;
 
 class EjournalSiteSetting extends Model
 {
-    protected $table = 'ejournal_site_settings';
+    protected $connection = 'ejournal';
+
+    protected $table = 'site_settings';
 
     protected $fillable = [
         'site_name',

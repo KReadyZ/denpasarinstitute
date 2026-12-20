@@ -10,10 +10,13 @@ class SeminarPhotosSeeder extends Seeder
 {
     public function run(): void
     {
+        // Hapus entri lama yang memakai path storage/ agar tidak duplikat dengan path public/image/
+        HeroSlider::where('background_image', 'like', 'slider/backgrounds/seminar_hero_%')->delete();
+
         // 1. Tambahkan slide dokumentasi seminar baru ke Hero Slider TANPA mengganti 10 slide bawaan
         $seminarSlides = [
             [
-                'background_image' => 'slider/backgrounds/seminar_hero_01.jpg',
+                'background_image' => 'image/seminar/hero/seminar_hero_01.jpg',
                 'title'            => 'Seminar & Workshop Nasional Denpasar Institute',
                 'subtitle'         => 'Dokumentasi kegiatan peningkatan kompetensi akademisi, peneliti, dan profesional lintas institusi.',
                 'button_text'      => 'Lihat Kegiatan',
@@ -21,7 +24,7 @@ class SeminarPhotosSeeder extends Seeder
                 'order'            => 11,
             ],
             [
-                'background_image' => 'slider/backgrounds/seminar_hero_02.jpg',
+                'background_image' => 'image/seminar/hero/seminar_hero_02.jpg',
                 'title'            => 'Forum Riset & Kolaborasi Ilmiah',
                 'subtitle'         => 'Membangun ekosistem riset kolaboratif dan diseminasi ilmu pengetahuan bersama mitra nasional.',
                 'button_text'      => 'Jelajahi Divisi',
@@ -29,7 +32,7 @@ class SeminarPhotosSeeder extends Seeder
                 'order'            => 12,
             ],
             [
-                'background_image' => 'slider/backgrounds/seminar_hero_03.jpg',
+                'background_image' => 'image/seminar/hero/seminar_hero_03.jpg',
                 'title'            => 'Pelatihan & Pengembangan SDM Unggul',
                 'subtitle'         => 'Program capacity building dan sertifikasi kompetensi yang aplikatif dan berdampak nyata.',
                 'button_text'      => 'Daftar Program',
@@ -37,7 +40,7 @@ class SeminarPhotosSeeder extends Seeder
                 'order'            => 13,
             ],
             [
-                'background_image' => 'slider/backgrounds/seminar_hero_04.jpg',
+                'background_image' => 'image/seminar/hero/seminar_hero_04.jpg',
                 'title'            => 'Diskusi Panel & Kemitraan Strategis',
                 'subtitle'         => 'Menghubungkan akademisi, pemerintah, dan dunia usaha dalam inovasi berkelanjutan.',
                 'button_text'      => 'Kemitraan Kami',
@@ -45,7 +48,7 @@ class SeminarPhotosSeeder extends Seeder
                 'order'            => 14,
             ],
             [
-                'background_image' => 'slider/backgrounds/seminar_hero_05.jpg',
+                'background_image' => 'image/seminar/hero/seminar_hero_05.jpg',
                 'title'            => 'Konferensi & Publikasi Ilmiah Bereputasi',
                 'subtitle'         => 'Mendorong publikasi jurnal terakreditasi nasional dan internasional melalui E-Journal DI.',
                 'button_text'      => 'Buka E-Journal',
@@ -53,7 +56,7 @@ class SeminarPhotosSeeder extends Seeder
                 'order'            => 15,
             ],
             [
-                'background_image' => 'slider/backgrounds/seminar_hero_06.jpg',
+                'background_image' => 'image/seminar/hero/seminar_hero_06.jpg',
                 'title'            => 'Pemberdayaan & Pengabdian Masyarakat',
                 'subtitle'         => 'Sinergi nyata Denpasar Institute untuk kemajuan sumber daya manusia di Bali dan Nusantara.',
                 'button_text'      => 'Bergabung Bersama Kami',
@@ -61,7 +64,7 @@ class SeminarPhotosSeeder extends Seeder
                 'order'            => 16,
             ],
             [
-                'background_image' => 'slider/backgrounds/seminar_hero_07.jpg',
+                'background_image' => 'image/seminar/hero/seminar_hero_07.jpg',
                 'title'            => 'Sertifikasi Profesi & Vokasi Terapan',
                 'subtitle'         => 'Mencetak tenaga profesional siap kerja melalui standar kompetensi nasional dan global.',
                 'button_text'      => 'Lihat Program',
@@ -69,7 +72,7 @@ class SeminarPhotosSeeder extends Seeder
                 'order'            => 17,
             ],
             [
-                'background_image' => 'slider/backgrounds/seminar_hero_08.jpg',
+                'background_image' => 'image/seminar/hero/seminar_hero_08.jpg',
                 'title'            => 'Jejaring Konsultan & Pakar Multidisiplin',
                 'subtitle'         => 'Pendampingan kebijakan, manajemen, dan transformasi digital berbasis bukti ilmiah.',
                 'button_text'      => 'Tim Konsultan',
@@ -77,7 +80,7 @@ class SeminarPhotosSeeder extends Seeder
                 'order'            => 18,
             ],
             [
-                'background_image' => 'slider/backgrounds/seminar_hero_09.jpg',
+                'background_image' => 'image/seminar/hero/seminar_hero_09.jpg',
                 'title'            => 'Transforming Ideas into Action',
                 'subtitle'         => 'Ruang kolaborasi terbuka bagi akademisi, praktisi, dan institusi mitra di seluruh Indonesia.',
                 'button_text'      => 'Hubungi Kami',
@@ -108,11 +111,11 @@ class SeminarPhotosSeeder extends Seeder
             $fileDivId = in_array($sec->divisi_id, $slotIds, true) ? $sec->divisi_id : $slotIds[$idx % count($slotIds)];
             $photos = [];
             // Pertahankan foto lama jika bukan foto seminar
-            if ($sec->image && !str_starts_with($sec->image, 'divisi_sections/seminar_div_')) {
+            if ($sec->image && !str_contains($sec->image, 'seminar_div_')) {
                 $photos[] = $sec->image;
             }
             for ($p = 1; $p <= 4; $p++) {
-                $photos[] = sprintf('divisi_sections/seminar_div_%d_%02d.jpg', $fileDivId, $p);
+                $photos[] = sprintf('image/seminar/divisi/seminar_div_%d_%02d.jpg', $fileDivId, $p);
             }
             $photos = array_values(array_unique($photos));
             $sec->image = $photos[0];

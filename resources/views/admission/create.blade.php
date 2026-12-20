@@ -877,13 +877,7 @@
 
                 {{-- Opsi Rekening Bank Alternatif (BCA, Mandiri, BRI, BPD Bali) --}}
                 @if($showBca || $showMandiri || $showBri || $showBpd)
-                <div class="mt-2 text-end">
-                  <a class="btn btn-link btn-sm text-decoration-none text-muted p-0 small fw-semibold" data-bs-toggle="collapse" href="#collapseBankLain" role="button" aria-expanded="false" aria-controls="collapseBankLain">
-                    <i class="fas fa-wallet text-secondary me-1"></i> Lihat Pilihan Rekening Bank Lain <i class="fas fa-chevron-down ms-1" style="font-size: 0.7rem;"></i>
-                  </a>
-                </div>
-
-                <div class="collapse mt-2" id="collapseBankLain">
+                <div class="mt-2">
                   <div class="d-flex flex-column gap-2">
                     {{-- Bank BCA --}}
                     @if($showBca)

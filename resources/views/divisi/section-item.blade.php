@@ -10,8 +10,10 @@
   // 1. Ambil foto-foto galeri yang diunggah dari Backoffice (slider_images)
   if (!empty($section->slider_images) && is_array($section->slider_images)) {
       foreach ($section->slider_images as $sImg) {
-          if (!$section->visiblePhoto($sImg)) continue;
-          $sAsset = asset('storage/' . $sImg);
+          if (method_exists($section, 'visiblePhoto') && !$section->visiblePhoto($sImg)) continue;
+          $sAsset = (str_starts_with($sImg, 'http://') || str_starts_with($sImg, 'https://'))
+              ? $sImg
+              : (str_starts_with($sImg, 'image/') ? asset($sImg) : asset('storage/' . ltrim($sImg, '/')));
           if (!in_array($sAsset, $keunggulanPhotos)) {
               $keunggulanPhotos[] = $sAsset;
           }
@@ -20,7 +22,9 @@
 
   // 2. Foto utama section jika ada
   if ($section->image) {
-      $mainAsset = asset('storage/' . $section->image);
+      $mainAsset = (str_starts_with($section->image, 'http://') || str_starts_with($section->image, 'https://'))
+          ? $section->image
+          : (str_starts_with($section->image, 'image/') ? asset($section->image) : asset('storage/' . ltrim($section->image, '/')));
       if (!in_array($mainAsset, $keunggulanPhotos)) {
           array_unshift($keunggulanPhotos, $mainAsset);
       }
@@ -96,7 +100,7 @@
       </div>
     @elseif($section->image)
       <div class="section-image-wrap reveal">
-        <img src="{{ asset('storage/' . $section->image) }}" alt="{{ $section->section_name }}" class="section-image" loading="lazy">
+        <img src="{{ str_starts_with($section->image, 'image/') ? asset($section->image) : asset('storage/' . ltrim($section->image, '/')) }}" alt="{{ $section->section_name }}" class="section-image" loading="lazy">
       </div>
     @endif
 

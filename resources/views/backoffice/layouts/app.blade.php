@@ -804,6 +804,9 @@
     <a href="{{ route('backoffice.statistic.index') }}" class="{{ request()->routeIs('backoffice.statistic.*') ? 'active' : '' }}">
       <i class="fas fa-chart-line"></i> Statistik (Angka)
     </a>
+    <a href="{{ route('backoffice.faq.index') }}" class="{{ request()->routeIs('backoffice.faq.*') ? 'active' : '' }}">
+      <i class="fas fa-circle-question"></i> Manajemen FAQ
+    </a>
 
     <div class="nav-section">Testimonial</div>
     <a href="{{ route('backoffice.testimonial.index') }}" class="{{ request()->routeIs('backoffice.testimonial.*') ? 'active' : '' }}">

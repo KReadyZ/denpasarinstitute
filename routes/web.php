@@ -42,6 +42,7 @@ use App\Http\Controllers\PartnerDetailController;
 use App\Http\Controllers\MitraKlienController;
 use App\Http\Controllers\Ejournal\PortalController as EjournalPortalController;
 use App\Http\Controllers\Backoffice\EjournalController as BackofficeEjournalController;
+use App\Http\Controllers\Backoffice\FaqController as BackofficeFaqController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
@@ -178,6 +179,15 @@ Route::prefix('backoffice')->name('backoffice.')->group(function () {
             Route::put('/{id}',           [BackofficeTestimonialController::class, 'update'])->name('update');
             Route::delete('/{id}',        [BackofficeTestimonialController::class, 'destroy'])->name('destroy');
             Route::patch('/{id}/approve', [BackofficeTestimonialController::class, 'toggleApprove'])->name('approve');
+        });
+
+        // Manajemen FAQ (Pertanyaan Umum)
+        Route::prefix('faq')->name('faq.')->group(function () {
+            Route::get('/',                     [BackofficeFaqController::class, 'index'])->name('index');
+            Route::post('/',                    [BackofficeFaqController::class, 'store'])->name('store');
+            Route::put('/{id}',                 [BackofficeFaqController::class, 'update'])->name('update');
+            Route::patch('/{id}/toggle-active', [BackofficeFaqController::class, 'toggleActive'])->name('toggle-active');
+            Route::delete('/{id}',              [BackofficeFaqController::class, 'destroy'])->name('destroy');
         });
 
         Route::prefix('admission')->name('admission.')->group(function () {

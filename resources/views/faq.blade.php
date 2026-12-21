@@ -14,62 +14,81 @@
 <section class="faq-main">
   <div class="faq-container">
     @php
-      $faqGroups = [
-        [
-          'title' => 'Tentang Denpasar Institute',
-          'icon'  => 'fas fa-building-columns',
-          'items' => [
-            [
-              'q' => 'Apa itu Denpasar Institute?',
-              'a' => 'Denpasar Institute adalah Lembaga Riset dan Pengembangan Sumber Daya Manusia (SDM) yang berlokasi di Denpasar, Bali. Kami menyelenggarakan program penelitian, publikasi ilmiah, pelatihan, vokasi &amp; sertifikasi, konsultasi, serta kerja sama nasional maupun internasional.'
-            ],
-            [
-              'q' => 'Ada berapa divisi layanan di Denpasar Institute?',
-              'a' => 'Denpasar Institute memiliki 9 divisi utama: Divisi Riset dan Inovasi, Publikasi dan HKI, Pengembangan SDM, Vokasi dan Sertifikasi, Sains Data dan TI, Bahasa Seni dan Budaya, Kerja Sama dan Hubungan Internasional, Konsultan, serta Karir dan Kewirausahaan.'
-            ],
-            [
-              'q' => 'Di mana lokasi kantor dan bagaimana cara menghubungi Denpasar Institute?',
-              'a' => 'Kantor kami berlokasi di Denpasar, Bali, Indonesia. Anda dapat menghubungi kami melalui email resmi partner@denpasarinstitute.com atau WhatsApp Sekretariat di +62 821-4481-4593 / +62 823-1866-6547.'
-            ],
-          ],
-        ],
-        [
-          'title' => 'Program & Pendaftaran (Admission)',
-          'icon'  => 'fas fa-graduation-cap',
-          'items' => [
-            [
-              'q' => 'Bagaimana cara mendaftar program pelatihan atau sertifikasi?',
-              'a' => 'Anda dapat mendaftar secara online melalui halaman <a href="/admission" class="faq-link">Formulir Pendaftaran (Admission)</a>. Pilih divisi dan program yang diminati, lengkapi data diri, dan lakukan konfirmasi pembayaran sesuai petunjuk.'
-            ],
-            [
-              'q' => 'Apakah peserta mendapatkan sertifikat resmi setelah menyelesaikan program?',
-              'a' => 'Ya. Setiap peserta yang menyelesaikan program pelatihan akan menerima sertifikat resmi dari Denpasar Institute. Khusus untuk program sertifikasi kompetensi, uji kompetensi dilaksanakan bekerja sama dengan LSP terlisensi BNSP.'
-            ],
-            [
-              'q' => 'Apakah program tersedia secara online maupun offline?',
-              'a' => 'Ya, program kami tersedia dalam format tatap muka (offline di Denpasar maupun in-house di instansi mitra), daring (online interaktif), serta hybrid sesuai kebutuhan peserta dan institusi.'
-            ],
-          ],
-        ],
-        [
-          'title' => 'Konsultan, GRCS Club & Kemitraan',
-          'icon'  => 'fas fa-handshake',
-          'items' => [
-            [
-              'q' => 'Bagaimana cara bergabung sebagai Konsultan atau anggota GRCS Club?',
-              'a' => 'Akademisi, peneliti, maupun praktisi dapat mendaftar melalui halaman <a href="/konsultan" class="faq-link">Konsultan</a> atau <a href="/grcs-club" class="faq-link">GRCS Club</a>. Setelah mengisi formulir dan lolos verifikasi, anggota akan memperoleh kartu keanggotaan (e-card) serta akses ke jejaring riset dan kolaborasi.'
-            ],
-            [
-              'q' => 'Bagaimana instansi/kampus dapat menjalin kerja sama (Partners) dengan Denpasar Institute?',
-              'a' => 'Institusi pendidikan, pemerintah, maupun dunia usaha dapat mengajukan proposal atau diskusi kemitraan melalui halaman <a href="/partner-with-di" class="faq-link">Partners</a> untuk penyusunan MoU/MoA, riset bersama, pelatihan in-house, maupun penyelenggaraan konferensi.'
-            ],
-            [
-              'q' => 'Bagaimana cara mengakses dan mengirimkan naskah ke E-Journal Denpasar Institute?',
-              'a' => 'Anda dapat langsung mengakses portal publikasi ilmiah kami melalui menu <a href="https://ejournal.denpasarinstitute.com" target="_blank" rel="noopener noreferrer" class="faq-link">E-Journal</a> untuk melihat daftar jurnal, panduan penulisan, serta proses submit artikel ilmiah.'
+      $dbFaqs = collect();
+      try {
+        if (\Illuminate\Support\Facades\Schema::hasTable('faqs')) {
+          $dbFaqs = \App\Models\Faq::active()->ordered()->get();
+        }
+      } catch (\Throwable $e) {
+        $dbFaqs = collect();
+      }
+
+      if ($dbFaqs->isNotEmpty()) {
+        $faqGroups = $dbFaqs->groupBy('category')->map(function ($items, $category) {
+          return [
+            'title' => $category,
+            'icon'  => $items->first()->category_icon ?: \App\Models\Faq::iconForCategory($category),
+            'items' => $items->map(fn ($f) => ['q' => $f->question, 'a' => $f->answer])->values()->all(),
+          ];
+        })->values()->all();
+      } else {
+        $faqGroups = [
+          [
+            'title' => 'Tentang Denpasar Institute',
+            'icon'  => 'fas fa-building-columns',
+            'items' => [
+              [
+                'q' => 'Apa itu Denpasar Institute?',
+                'a' => 'Denpasar Institute adalah Lembaga Riset dan Pengembangan Sumber Daya Manusia (SDM) yang berlokasi di Denpasar, Bali. Kami menyelenggarakan program penelitian, publikasi ilmiah, pelatihan, vokasi &amp; sertifikasi, konsultasi, serta kerja sama nasional maupun internasional.'
+              ],
+              [
+                'q' => 'Ada berapa divisi layanan di Denpasar Institute?',
+                'a' => 'Denpasar Institute memiliki 9 divisi utama: Divisi Riset dan Inovasi, Publikasi dan HKI, Pengembangan SDM, Vokasi dan Sertifikasi, Sains Data dan TI, Bahasa Seni dan Budaya, Kerja Sama dan Hubungan Internasional, Konsultan, serta Karir dan Kewirausahaan.'
+              ],
+              [
+                'q' => 'Di mana lokasi kantor dan bagaimana cara menghubungi Denpasar Institute?',
+                'a' => 'Kantor kami berlokasi di Denpasar, Bali, Indonesia. Anda dapat menghubungi kami melalui email resmi partner@denpasarinstitute.com atau WhatsApp Sekretariat di +62 821-4481-4593 / +62 823-1866-6547.'
+              ],
             ],
           ],
-        ],
-      ];
+          [
+            'title' => 'Program & Pendaftaran (Admission)',
+            'icon'  => 'fas fa-graduation-cap',
+            'items' => [
+              [
+                'q' => 'Bagaimana cara mendaftar program pelatihan atau sertifikasi?',
+                'a' => 'Anda dapat mendaftar secara online melalui halaman <a href="/admission" class="faq-link">Formulir Pendaftaran (Admission)</a>. Pilih divisi dan program yang diminati, lengkapi data diri, dan lakukan konfirmasi pembayaran sesuai petunjuk.'
+              ],
+              [
+                'q' => 'Apakah peserta mendapatkan sertifikat resmi setelah menyelesaikan program?',
+                'a' => 'Ya. Setiap peserta yang menyelesaikan program pelatihan akan menerima sertifikat resmi dari Denpasar Institute. Khusus untuk program sertifikasi kompetensi, uji kompetensi dilaksanakan bekerja sama dengan LSP terlisensi BNSP.'
+              ],
+              [
+                'q' => 'Apakah program tersedia secara online maupun offline?',
+                'a' => 'Ya, program kami tersedia dalam format tatap muka (offline di Denpasar maupun in-house di instansi mitra), daring (online interaktif), serta hybrid sesuai kebutuhan peserta dan institusi.'
+              ],
+            ],
+          ],
+          [
+            'title' => 'Konsultan, GRCS Club & Kemitraan',
+            'icon'  => 'fas fa-handshake',
+            'items' => [
+              [
+                'q' => 'Bagaimana cara bergabung sebagai Konsultan atau anggota GRCS Club?',
+                'a' => 'Akademisi, peneliti, maupun praktisi dapat mendaftar melalui halaman <a href="/konsultan" class="faq-link">Konsultan</a> atau <a href="/grcs-club" class="faq-link">GRCS Club</a>. Setelah mengisi formulir dan lolos verifikasi, anggota akan memperoleh kartu keanggotaan (e-card) serta akses ke jejaring riset dan kolaborasi.'
+              ],
+              [
+                'q' => 'Bagaimana instansi/kampus dapat menjalin kerja sama (Partners) dengan Denpasar Institute?',
+                'a' => 'Institusi pendidikan, pemerintah, maupun dunia usaha dapat mengajukan proposal atau diskusi kemitraan melalui halaman <a href="/partner-with-di" class="faq-link">Partners</a> untuk penyusunan MoU/MoA, riset bersama, pelatihan in-house, maupun penyelenggaraan konferensi.'
+              ],
+              [
+                'q' => 'Bagaimana cara mengakses dan mengirimkan naskah ke E-Journal Denpasar Institute?',
+                'a' => 'Anda dapat langsung mengakses portal publikasi ilmiah kami melalui menu <a href="/ejournal" class="faq-link">E-Journal</a> untuk melihat daftar jurnal, panduan penulisan, serta proses submit artikel ilmiah.'
+              ],
+            ],
+          ],
+        ];
+      }
     @endphp
 
     @foreach($faqGroups as $gIdx => $group)

@@ -7,9 +7,7 @@
         || filled($proceeding->event_date)
         || filled($proceeding->location)
         || filled($proceeding->detail_url);
-    $coverUrl = ($proceeding->cover && \Illuminate\Support\Facades\Storage::disk('public')->exists($proceeding->cover))
-        ? \Illuminate\Support\Facades\Storage::disk('public')->url($proceeding->cover)
-        : asset('images/journal-dummy.jpg');
+    $coverUrl = \App\Support\EjournalMedia::url($proceeding->cover, asset('images/journal-dummy.jpg'));
 @endphp
 <article class="journal-card proceeding-card" data-category="{{ $proceeding->category?->name }}" data-indexers="{{ $proceedingIndexLinks->pluck('key')->implode(' ') }}" data-title="{{ $proceeding->title }} {{ $proceeding->code }} {{ $proceeding->isbn_issn }} {{ $proceeding->publisher }} {{ $proceeding->organizer }} {{ $proceeding->event_date }} {{ $proceeding->location }}">
     <div class="journal-top">

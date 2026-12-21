@@ -60,8 +60,8 @@
           <td><input type="checkbox" class="ej-bulk-check" data-bulk-scope="team" value="{{ $m->id }}" aria-label="Pilih {{ $m->name }}"></td>
           <td>{{ $m->sort_order }}</td>
           <td>
-            @if($m->photo && \Illuminate\Support\Facades\Storage::disk('public')->exists($m->photo))
-              <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($m->photo) }}" alt="{{ $m->name }}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid #cbd5e1;">
+            @if(\App\Support\EjournalMedia::exists($m->photo))
+              <img src="{{ \App\Support\EjournalMedia::url($m->photo) }}" alt="{{ $m->name }}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid #cbd5e1;">
             @else
               <div style="width:36px;height:36px;border-radius:50%;background:#e2e8f0;color:#334155;font-size:0.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;">{{ $m->initials }}</div>
             @endif
@@ -141,9 +141,9 @@
           <div class="form-row">
             <div class="form-group" style="margin-bottom:0;">
               <label>Foto (JPG/PNG/WEBP, maks. 4 MB)</label>
-              @if($m->photo && \Illuminate\Support\Facades\Storage::disk('public')->exists($m->photo))
+              @if(\App\Support\EjournalMedia::exists($m->photo))
                 <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:8px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;">
-                  <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($m->photo) }}" alt="{{ $m->name }}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:1px solid #cbd5e1;">
+                  <img src="{{ \App\Support\EjournalMedia::url($m->photo) }}" alt="{{ $m->name }}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:1px solid #cbd5e1;">
                   <label style="display:flex;align-items:center;gap:6px;margin:0;font-weight:500;color:#dc2626;"><input type="checkbox" name="remove_photo" value="1"> Hapus foto saat ini</label>
                 </div>
               @endif

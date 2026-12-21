@@ -11,6 +11,7 @@ use App\Models\Ejournal\EjournalPortalLink;
 use App\Models\Ejournal\EjournalProceeding;
 use App\Models\Ejournal\EjournalSiteSetting;
 use App\Models\Ejournal\EjournalTeamMember;
+use App\Support\EjournalMedia;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -133,9 +134,7 @@ class EjournalController extends Controller
 
     private function deletePublicFile(?string $path): void
     {
-        if ($path && Storage::disk('public')->exists($path)) {
-            Storage::disk('public')->delete($path);
-        }
+        EjournalMedia::delete($path);
     }
 
     private function deleteApplicationFile(EjournalManagerApplication $app, string $column): void
@@ -231,7 +230,7 @@ class EjournalController extends Controller
         ]);
 
         $indexingLinks = $this->parseIndexingLinks($request, EjournalJournal::class);
-        $coverPath = $request->hasFile('cover') ? $request->file('cover')->store('ejournal/journals', 'public') : null;
+        $coverPath = $request->hasFile('cover') ? EjournalMedia::store($request->file('cover'), 'journals') : null;
 
         EjournalJournal::create([
             'category_id' => $validated['category_id'] ?? null,
@@ -282,7 +281,7 @@ class EjournalController extends Controller
 
         if ($request->hasFile('cover')) {
             $this->deletePublicFile($coverPath);
-            $coverPath = $request->file('cover')->store('ejournal/journals', 'public');
+            $coverPath = EjournalMedia::store($request->file('cover'), 'journals');
         } elseif ($request->boolean('remove_cover')) {
             $this->deletePublicFile($coverPath);
             $coverPath = null;
@@ -455,7 +454,7 @@ class EjournalController extends Controller
         ]);
 
         $indexingLinks = $this->parseIndexingLinks($request, EjournalProceeding::class);
-        $coverPath = $request->hasFile('cover') ? $request->file('cover')->store('ejournal/proceedings', 'public') : null;
+        $coverPath = $request->hasFile('cover') ? EjournalMedia::store($request->file('cover'), 'proceedings') : null;
 
         EjournalProceeding::create([
             'category_id' => $validated['category_id'] ?? null,
@@ -507,7 +506,7 @@ class EjournalController extends Controller
 
         if ($request->hasFile('cover')) {
             $this->deletePublicFile($coverPath);
-            $coverPath = $request->file('cover')->store('ejournal/proceedings', 'public');
+            $coverPath = EjournalMedia::store($request->file('cover'), 'proceedings');
         } elseif ($request->boolean('remove_cover')) {
             $this->deletePublicFile($coverPath);
             $coverPath = null;
@@ -618,7 +617,7 @@ class EjournalController extends Controller
             $words = preg_split('/\s+/', trim($validated['name']));
             $initials = strtoupper(substr($words[0] ?? 'A', 0, 1) . substr($words[count($words) - 1] ?? '', 0, 1));
         }
-        $photoPath = $request->hasFile('photo') ? $request->file('photo')->store('ejournal/team', 'public') : null;
+        $photoPath = $request->hasFile('photo') ? EjournalMedia::store($request->file('photo'), 'team') : null;
 
         EjournalTeamMember::create([
             'name' => $validated['name'],
@@ -660,7 +659,7 @@ class EjournalController extends Controller
         $photoPath = $member->photo;
         if ($request->hasFile('photo')) {
             $this->deletePublicFile($photoPath);
-            $photoPath = $request->file('photo')->store('ejournal/team', 'public');
+            $photoPath = EjournalMedia::store($request->file('photo'), 'team');
         } elseif ($request->boolean('remove_photo')) {
             $this->deletePublicFile($photoPath);
             $photoPath = null;
@@ -917,7 +916,7 @@ class EjournalController extends Controller
 
         if ($request->hasFile('logo')) {
             $this->deletePublicFile($settings->logo);
-            $data['logo'] = $request->file('logo')->store('ejournal/branding', 'public');
+            $data['logo'] = EjournalMedia::store($request->file('logo'), 'branding');
         } elseif ($request->boolean('remove_logo')) {
             $this->deletePublicFile($settings->logo);
             $data['logo'] = null;
@@ -925,7 +924,7 @@ class EjournalController extends Controller
 
         if ($request->hasFile('banner')) {
             $this->deletePublicFile($settings->banner);
-            $data['banner'] = $request->file('banner')->store('ejournal/branding', 'public');
+            $data['banner'] = EjournalMedia::store($request->file('banner'), 'branding');
         } elseif ($request->boolean('remove_banner')) {
             $this->deletePublicFile($settings->banner);
             $data['banner'] = null;
@@ -963,7 +962,7 @@ class EjournalController extends Controller
             }
 
             foreach ($newFiles as $file) {
-                $keptSlides[] = $file->store('ejournal/branding/hero-slides', 'public');
+                $keptSlides[] = EjournalMedia::store($file, 'branding/hero-slides');
             }
 
             $data['hero_slides'] = $keptSlides;
@@ -1054,7 +1053,7 @@ class EjournalController extends Controller
             'logo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'mimetypes:image/jpeg,image/png,image/webp,image/svg+xml', 'max:4096'],
         ]);
 
-        $logoPath = $request->hasFile('logo') ? $request->file('logo')->store('ejournal/partners', 'public') : null;
+        $logoPath = $request->hasFile('logo') ? EjournalMedia::store($request->file('logo'), 'partners') : null;
 
         EjournalPartner::create([
             'name' => $validated['name'],
@@ -1084,7 +1083,7 @@ class EjournalController extends Controller
         $logoPath = $partner->logo;
         if ($request->hasFile('logo')) {
             $this->deletePublicFile($logoPath);
-            $logoPath = $request->file('logo')->store('ejournal/partners', 'public');
+            $logoPath = EjournalMedia::store($request->file('logo'), 'partners');
         } elseif ($request->boolean('remove_logo')) {
             $this->deletePublicFile($logoPath);
             $logoPath = null;

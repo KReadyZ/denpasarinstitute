@@ -2,8 +2,8 @@
 
 namespace App\Models\Ejournal;
 
+use App\Support\EjournalMedia;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 class EjournalSiteSetting extends Model
 {
@@ -74,8 +74,9 @@ class EjournalSiteSetting extends Model
     public function heroBackgroundUrls(): array
     {
         $slides = collect($this->hero_slides ?? [])
-            ->filter(fn (mixed $path): bool => is_string($path) && $path !== '' && Storage::disk('public')->exists($path))
-            ->map(fn (string $path): string => Storage::disk('public')->url($path))
+            ->filter(fn (mixed $path): bool => is_string($path) && EjournalMedia::exists($path))
+            ->map(fn (string $path): ?string => EjournalMedia::url($path))
+            ->filter()
             ->values()
             ->all();
 
@@ -84,9 +85,7 @@ class EjournalSiteSetting extends Model
         }
 
         return [
-            ($this->banner && Storage::disk('public')->exists($this->banner))
-                ? Storage::disk('public')->url($this->banner)
-                : asset('images/academic-banner.jpg'),
+            EjournalMedia::url($this->banner, asset('images/academic-banner.jpg')),
             asset('images/journal-dummy.jpg'),
         ];
     }

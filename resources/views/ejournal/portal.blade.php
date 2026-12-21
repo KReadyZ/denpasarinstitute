@@ -292,8 +292,8 @@
                                 @foreach ($members as $member)
                                     <article class="person-card {{ $member->role === 'Editor' ? 'is-editor' : '' }}"
                                         data-person-role="{{ $member->role }}">
-                                        <div class="avatar">@if ($member->photo)<img class="avatar-photo"
-                                            src="{{ Storage::disk('public')->url($member->photo) }}"
+                                        <div class="avatar">@if (\App\Support\EjournalMedia::exists($member->photo))<img class="avatar-photo"
+                                            src="{{ \App\Support\EjournalMedia::url($member->photo) }}"
                                             alt="{{ $member->name }}"
                                         loading="lazy">@else<span>{{ $member->initials }}</span>
                                                 <div class="avatar-shoulders"></div>@endif

@@ -10,9 +10,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('ejournal-assets/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('ejournal-assets/app.css') }}?v={{ filemtime(public_path('ejournal-assets/app.css')) }}">
     <link rel="stylesheet" href="{{ asset('ejournal-assets/theme.css') }}">
-    <script type="module" src="{{ asset('ejournal-assets/app.js') }}"></script>
+    <script type="module" src="{{ asset('ejournal-assets/app.js') }}?v={{ filemtime(public_path('ejournal-assets/app.js')) }}"></script>
 </head>
 
 @php($isSubPage = ($reputablePage ?? false) || ($proceedingPage ?? false))

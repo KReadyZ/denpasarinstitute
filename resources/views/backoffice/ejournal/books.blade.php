@@ -103,13 +103,15 @@
         </tr>
       </thead>
       <tbody>
+        @php $booksPayloadMap = []; @endphp
         @forelse($books as $book)
           @php
             $isPub = ($book['is_published'] ?? true) !== false;
             $specs = $book['specs'] ?? [];
             $seller = $book['seller'] ?? [];
-            $bookJson = json_encode([
-              'slug' => $book['slug'] ?? '',
+            $slugKey = (string) ($book['slug'] ?? '');
+            $booksPayloadMap[$slugKey] = [
+              'slug' => $slugKey,
               'title' => $book['title'] ?? '',
               'category' => $book['category'] ?? 'Buku Ilmiah',
               'proceeding_title' => $specs['Judul Prosiding'] ?? '',
@@ -138,8 +140,8 @@
               'seller_bank_name' => $seller['bank_name'] ?? '',
               'seller_bank_account' => $seller['bank_account'] ?? '',
               'is_published' => $isPub,
-              'update_url' => route('backoffice.ejournal.books.update', $book['slug'] ?? ''),
-            ], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
+              'update_url' => route('backoffice.ejournal.books.update', $slugKey),
+            ];
           @endphp
           <tr>
             <td>
@@ -174,7 +176,7 @@
                 <a href="{{ route('ejournal.books.show', $book['slug'] ?? '') }}" target="_blank" class="btn btn-outline-primary btn-sm" title="Lihat Detail di Portal">
                   <i class="fas fa-eye"></i>
                 </a>
-                <button type="button" class="btn btn-warning btn-sm btn-edit-book" data-book='{{ $bookJson }}' title="Edit Buku">
+                <button type="button" class="btn btn-warning btn-sm btn-edit-book" data-slug="{{ $slugKey }}" title="Edit Buku">
                   <i class="fas fa-edit"></i>
                 </button>
                 <form method="POST" action="{{ route('backoffice.ejournal.books.toggle', $book['slug'] ?? '') }}" style="display:inline;">
@@ -212,21 +214,32 @@
 <div class="modal fade" id="addBookModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-scrollable">
     <div class="modal-content">
-      <form method="POST" action="{{ route('backoffice.ejournal.books.store') }}" enctype="multipart/form-data">
+      <form method="POST" action="{{ route('backoffice.ejournal.books.store') }}" enctype="multipart/form-data" style="display:flex;flex-direction:column;max-height:calc(100vh - 3.5rem);overflow:hidden;">
         @csrf
-        <div class="modal-header">
+        <div class="modal-header" style="flex-shrink:0;">
           <h5 class="modal-title fw-bold">Tambah Buku Baru</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
         </div>
-        <div class="modal-body">
+        <div class="modal-body" style="overflow-y:auto;flex:1 1 auto;">
           <div class="row g-3">
             <div class="col-12">
               <label class="form-label fw-bold small">Judul Buku *</label>
               <input type="text" name="title" class="form-control" required>
             </div>
+            @php
+              $bookCategoryOptions = collect(['Buku Referensi', 'Buku Monograf', 'Buku Ajar', 'Buku Teks', 'Karya Fiksi', 'Prosiding', 'Buku Ilmiah'])
+                ->merge($categories)
+                ->filter()
+                ->unique()
+                ->values();
+            @endphp
             <div class="col-md-6">
               <label class="form-label fw-bold small">Kategori</label>
-              <input type="text" name="category" class="form-control" list="bookCategoryList" placeholder="Misal: Buku Teks, Buku Referensi, Buku Ajar">
+              <select name="category" class="form-select">
+                @foreach($bookCategoryOptions as $catOpt)
+                  <option value="{{ $catOpt }}">{{ $catOpt }}</option>
+                @endforeach
+              </select>
             </div>
             <div class="col-md-6">
               <label class="form-label fw-bold small">Harga (Tuliskan Gratis jika disumbangkan)</label>
@@ -363,13 +376,13 @@
 <div class="modal fade" id="editBookModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-scrollable">
     <div class="modal-content">
-      <form method="POST" id="editBookForm" action="" enctype="multipart/form-data">
+      <form method="POST" id="editBookForm" action="" enctype="multipart/form-data" style="display:flex;flex-direction:column;max-height:calc(100vh - 3.5rem);overflow:hidden;">
         @csrf @method('PUT')
-        <div class="modal-header">
+        <div class="modal-header" style="flex-shrink:0;">
           <h5 class="modal-title fw-bold">Edit Buku</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
         </div>
-        <div class="modal-body">
+        <div class="modal-body" style="overflow-y:auto;flex:1 1 auto;">
           <div class="row g-3">
             <div class="col-12">
               <label class="form-label fw-bold small">Judul Buku *</label>
@@ -377,7 +390,11 @@
             </div>
             <div class="col-md-6">
               <label class="form-label fw-bold small">Kategori</label>
-              <input type="text" name="category" id="eb-category" class="form-control" list="bookCategoryList">
+              <select name="category" id="eb-category" class="form-select">
+                @foreach($bookCategoryOptions as $catOpt)
+                  <option value="{{ $catOpt }}">{{ $catOpt }}</option>
+                @endforeach
+              </select>
             </div>
             <div class="col-md-6">
               <label class="form-label fw-bold small">Harga (Tuliskan Gratis jika disumbangkan)</label>
@@ -520,16 +537,46 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+  const booksMap = @json($booksPayloadMap);
   const modalEl = document.getElementById('editBookModal');
   const form = document.getElementById('editBookForm');
   if (!modalEl || !form) return;
 
+  let pendingRichContent = { synopsis: '', toc: '' };
+
+  const syncEditRichEditors = () => {
+    if (!window.jQuery || !window.jQuery.fn.summernote) return;
+    const $syn = window.jQuery('#eb-synopsis');
+    const $toc = window.jQuery('#eb-toc');
+    if ($syn.next('.note-editor').length) {
+      $syn.summernote('code', pendingRichContent.synopsis);
+    }
+    if ($toc.next('.note-editor').length) {
+      $toc.summernote('code', pendingRichContent.toc);
+    }
+  };
+
+  modalEl.addEventListener('shown.bs.modal', () => {
+    setTimeout(syncEditRichEditors, 40);
+  });
+
   document.querySelectorAll('.btn-edit-book').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const data = JSON.parse(btn.dataset.book || '{}');
+      const slug = btn.dataset.slug || '';
+      const data = booksMap[slug];
+      if (!data) return;
+
       form.action = data.update_url || '';
       document.getElementById('eb-title').value = data.title || '';
-      document.getElementById('eb-category').value = data.category || '';
+      const catSelect = document.getElementById('eb-category');
+      const catVal = data.category || 'Buku Ilmiah';
+      if (catSelect && ![...catSelect.options].some((opt) => opt.value === catVal)) {
+        const opt = document.createElement('option');
+        opt.value = catVal;
+        opt.textContent = catVal;
+        catSelect.appendChild(opt);
+      }
+      if (catSelect) catSelect.value = catVal;
       document.getElementById('eb-price').value = data.price || '';
       document.getElementById('eb-discount-price').value = data.discount_price || '';
       document.getElementById('eb-proceeding-title').value = data.proceeding_title || '';
@@ -547,16 +594,15 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('eb-availability').value = data.availability || '';
       document.getElementById('eb-cover-url').value = data.cover_url || '';
       document.getElementById('eb-cover-back-url').value = data.cover_back_url || '';
-      const synopsisVal = data.synopsis || '';
-      const tocVal = data.table_of_contents || '';
-      document.getElementById('eb-synopsis').value = synopsisVal;
-      document.getElementById('eb-toc').value = tocVal;
-      if (window.jQuery && window.jQuery.fn.summernote) {
-        const $syn = window.jQuery('#eb-synopsis');
-        const $toc = window.jQuery('#eb-toc');
-        if ($syn.next('.note-editor').length) $syn.summernote('code', synopsisVal);
-        if ($toc.next('.note-editor').length) $toc.summernote('code', tocVal);
-      }
+
+      pendingRichContent = {
+        synopsis: data.synopsis || '',
+        toc: data.table_of_contents || '',
+      };
+      document.getElementById('eb-synopsis').value = pendingRichContent.synopsis;
+      document.getElementById('eb-toc').value = pendingRichContent.toc;
+      syncEditRichEditors();
+
       document.getElementById('eb-seller-name').value = data.seller_name || '';
       document.getElementById('eb-seller-wa').value = data.seller_wa || '';
       document.getElementById('eb-seller-address').value = data.seller_address || '';

@@ -33,6 +33,15 @@ class EjournalPortalLink extends Model
             || in_array($this->url, ['#prosiding', '#croshiding', '/prosiding', '/ejournal/prosiding'], true);
     }
 
+    public function isBookLink(): bool
+    {
+        $normalizedLabel = mb_strtolower(trim($this->label));
+        $normalizedUrl = rtrim(mb_strtolower(trim($this->url)), '/');
+
+        return in_array($normalizedLabel, ['book', 'books', 'buku', 'katalog buku'], true)
+            || in_array($normalizedUrl, ['/book', '/ejournal/book', 'https://penerbityaguwipa.com/catalog', 'http://penerbityaguwipa.com/catalog'], true);
+    }
+
     public function isManagementLink(): bool
     {
         $normalizedLabel = mb_strtolower(trim($this->label));
@@ -49,6 +58,10 @@ class EjournalPortalLink extends Model
 
         if ($this->isProceedingLink()) {
             return route('ejournal.proceedings.index');
+        }
+
+        if ($this->isBookLink()) {
+            return route('ejournal.books.index');
         }
 
         if ($isSubPage && str_starts_with($this->url, '#')) {

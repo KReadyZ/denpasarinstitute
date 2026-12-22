@@ -1131,4 +1131,335 @@ class EjournalController extends Controller
 
         return back()->with('success', $partners->count() . ' mitra terpilih berhasil dihapus.');
     }
+
+    /* ==================== KATALOG BUKU (BOOK) ==================== */
+    protected function booksCatalogPath(): string
+    {
+        return database_path('data/ejournal_books.json');
+    }
+
+    protected function readBooksCatalog(): array
+    {
+        $path = $this->booksCatalogPath();
+        if (! is_file($path)) {
+            return [];
+        }
+
+        $decoded = json_decode((string) file_get_contents($path), true);
+        if (! is_array($decoded)) {
+            return [];
+        }
+
+        return array_values($decoded['books'] ?? []);
+    }
+
+    protected function writeBooksCatalog(array $books): void
+    {
+        $path = $this->booksCatalogPath();
+        if (! is_dir(dirname($path))) {
+            mkdir(dirname($path), 0755, true);
+        }
+
+        file_put_contents($path, json_encode([
+            'synced_at' => now()->toIso8601String(),
+            'total' => count($books),
+            'books' => array_values($books),
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    }
+
+    protected function buildBookPayload(Request $request, ?array $existing = null): array
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'category' => 'nullable|string|max:120',
+            'proceeding_title' => 'nullable|string|max:255',
+            'seminar_title' => 'nullable|string|max:255',
+            'seminar_abbr' => 'nullable|string|max:120',
+            'price' => 'nullable|string|max:100',
+            'discount_price' => 'nullable|string|max:100',
+            'authors' => 'nullable|string|max:1000',
+            'editor' => 'nullable|string|max:500',
+            'isbn' => 'nullable|string|max:120',
+            'issn' => 'nullable|string|max:120',
+            'publisher' => 'nullable|string|max:255',
+            'organizer' => 'nullable|string|max:255',
+            'size' => 'nullable|string|max:120',
+            'pages' => 'nullable|string|max:60',
+            'published_at' => 'nullable|string|max:120',
+            'availability' => 'nullable|string|max:120',
+            'cover_url' => 'nullable|string|max:2048',
+            'cover_file' => 'nullable|file|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'cover_back_url' => 'nullable|string|max:2048',
+            'cover_back_file' => 'nullable|file|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'table_of_contents' => 'nullable|string|max:20000',
+            'table_of_contents_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,webp|max:10240',
+            'synopsis' => 'nullable|string|max:20000',
+            'seller_name' => 'nullable|string|max:255',
+            'seller_wa' => 'nullable|string|max:60',
+            'seller_address' => 'nullable|string|max:1000',
+            'seller_ktp' => 'nullable|string|max:60',
+            'seller_bank_name' => 'nullable|string|max:120',
+            'seller_bank_account' => 'nullable|string|max:120',
+        ]);
+
+        $title = trim($validated['title']);
+        $category = trim((string) ($validated['category'] ?? '')) ?: 'Buku Ilmiah';
+
+        $priceInput = trim((string) ($validated['price'] ?? ''));
+        $isFree = mb_strtolower($priceInput) === 'gratis';
+        $price = 0;
+        if (! $isFree && $priceInput !== '') {
+            $clean = preg_replace('/,\s*(00|-)$/', '', $priceInput);
+            $digits = preg_replace('/\D+/', '', (string) $clean);
+            $price = $digits !== '' ? (int) $digits : 0;
+        }
+        $priceFormatted = $isFree
+            ? 'Gratis'
+            : ($price > 0 ? 'Rp ' . number_format($price, 0, ',', '.') : 'Hubungi Kami');
+
+        $discountInput = trim((string) ($validated['discount_price'] ?? ''));
+        $discountPrice = 0;
+        $discountFormatted = '';
+        if ($discountInput !== '') {
+            $cleanD = preg_replace('/,\s*(00|-)$/', '', $discountInput);
+            $digitsD = preg_replace('/\D+/', '', (string) $cleanD);
+            $discountPrice = $digitsD !== '' ? (int) $digitsD : 0;
+            $discountFormatted = $discountPrice > 0
+                ? 'Rp ' . number_format($discountPrice, 0, ',', '.')
+                : $discountInput;
+        }
+
+        $dir = public_path('image/ejournal-books');
+        $coverUrl = trim((string) ($validated['cover_url'] ?? ($existing['cover_url'] ?? '')));
+        if ($request->hasFile('cover_file')) {
+            $file = $request->file('cover_file');
+            if (! is_dir($dir)) {
+                mkdir($dir, 0755, true);
+            }
+            $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+            $filename = \Illuminate\Support\Str::slug(mb_substr($title, 0, 50)) . '-' . time() . '.' . $ext;
+            $file->move($dir, $filename);
+            $coverUrl = asset('image/ejournal-books/' . $filename);
+        }
+
+        $coverBackUrl = trim((string) ($validated['cover_back_url'] ?? ($existing['cover_back_url'] ?? '')));
+        if ($request->hasFile('cover_back_file')) {
+            $file = $request->file('cover_back_file');
+            if (! is_dir($dir)) {
+                mkdir($dir, 0755, true);
+            }
+            $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+            $filename = \Illuminate\Support\Str::slug(mb_substr($title, 0, 50)) . '-back-' . time() . '.' . $ext;
+            $file->move($dir, $filename);
+            $coverBackUrl = asset('image/ejournal-books/' . $filename);
+        }
+
+        $tocFileUrl = $existing['table_of_contents_file'] ?? '';
+        if ($request->hasFile('table_of_contents_file')) {
+            $tocDir = public_path('files/ejournal-books');
+            if (! is_dir($tocDir)) {
+                mkdir($tocDir, 0755, true);
+            }
+            $file = $request->file('table_of_contents_file');
+            $ext = strtolower($file->getClientOriginalExtension() ?: 'pdf');
+            $filename = \Illuminate\Support\Str::slug(mb_substr($title, 0, 50)) . '-daftar-isi-' . time() . '.' . $ext;
+            $file->move($tocDir, $filename);
+            $tocFileUrl = asset('files/ejournal-books/' . $filename);
+        }
+
+        $specs = $existing['specs'] ?? [];
+        $setSpec = function (string $key, ?string $val) use (&$specs) {
+            $clean = trim((string) $val);
+            if ($clean !== '') {
+                $specs[$key] = $clean;
+            } else {
+                unset($specs[$key]);
+            }
+        };
+
+        $setSpec('Judul Prosiding', $validated['proceeding_title'] ?? null);
+        $setSpec('Judul Seminar / Konferensi', $validated['seminar_title'] ?? null);
+        $setSpec('Singkatan Seminar / Konferensi', $validated['seminar_abbr'] ?? null);
+        $setSpec('Penulis', $validated['authors'] ?? null);
+        $setSpec('Editor', $validated['editor'] ?? null);
+        $setSpec('Penerbit', trim((string) ($validated['publisher'] ?? '')) ?: 'Denpasar Institute');
+        $setSpec('Lembaga Penyelenggara', $validated['organizer'] ?? null);
+        $setSpec('Kategori', $category);
+        $setSpec('ISBN', $validated['isbn'] ?? null);
+        $setSpec('ISSN', $validated['issn'] ?? null);
+        $setSpec('Ukuran', $validated['size'] ?? null);
+        $setSpec('Jumlah Halaman', $validated['pages'] ?? null);
+        $setSpec('Bulan & Tahun Terbit', $validated['published_at'] ?? null);
+        $setSpec('Ketersediaan', $validated['availability'] ?? null);
+
+        $synopsisRaw = trim((string) ($validated['synopsis'] ?? ''));
+        if ($synopsisRaw === '') {
+            $synopsis = [];
+        } elseif (preg_match('/<[a-z][\s\S]*>/i', $synopsisRaw)) {
+            $synopsis = [$synopsisRaw];
+        } else {
+            $synopsis = array_values(array_filter(array_map('trim', preg_split('/\R{1,}/u', $synopsisRaw) ?: [])));
+        }
+
+        $existingSeller = $existing['seller'] ?? [];
+        $seller = [
+            'name' => trim((string) ($validated['seller_name'] ?? ($existingSeller['name'] ?? ''))),
+            'whatsapp' => trim((string) ($validated['seller_wa'] ?? ($existingSeller['whatsapp'] ?? ''))),
+            'address' => trim((string) ($validated['seller_address'] ?? ($existingSeller['address'] ?? ''))),
+            'ktp' => trim((string) ($validated['seller_ktp'] ?? ($existingSeller['ktp'] ?? ''))),
+            'bank_name' => trim((string) ($validated['seller_bank_name'] ?? ($existingSeller['bank_name'] ?? ''))),
+            'bank_account' => trim((string) ($validated['seller_bank_account'] ?? ($existingSeller['bank_account'] ?? ''))),
+        ];
+
+        return [
+            'title' => $title,
+            'category' => $category,
+            'price' => $price,
+            'price_formatted' => $priceFormatted,
+            'price_raw' => $priceFormatted,
+            'discount_price' => $discountPrice,
+            'discount_price_formatted' => $discountFormatted,
+            'cover_url' => $coverUrl,
+            'cover_back_url' => $coverBackUrl,
+            'table_of_contents' => trim((string) ($validated['table_of_contents'] ?? ($existing['table_of_contents'] ?? ''))),
+            'table_of_contents_file' => $tocFileUrl,
+            'authors' => trim((string) ($validated['authors'] ?? '')),
+            'isbn' => trim((string) ($validated['isbn'] ?? '')),
+            'specs' => $specs,
+            'synopsis' => $synopsis,
+            'seller' => $seller,
+            'is_published' => $request->boolean('is_published', true),
+        ];
+    }
+
+    public function booksIndex(Request $request): View
+    {
+        $allBooks = collect($this->readBooksCatalog());
+        $search = trim((string) $request->get('q', ''));
+        $category = (string) $request->get('category', 'all');
+        $status = (string) $request->get('status', 'all');
+
+        $categories = $allBooks
+            ->pluck('category')
+            ->filter(fn ($c) => is_string($c) && trim($c) !== '')
+            ->unique()
+            ->sort()
+            ->values();
+
+        $filtered = $allBooks->filter(function ($book) use ($search, $category, $status) {
+            if ($category !== 'all' && ($book['category'] ?? '') !== $category) {
+                return false;
+            }
+            $isPub = ($book['is_published'] ?? true) !== false;
+            if ($status === 'published' && ! $isPub) {
+                return false;
+            }
+            if ($status === 'draft' && $isPub) {
+                return false;
+            }
+            if ($search !== '') {
+                $haystack = mb_strtolower(($book['title'] ?? '') . ' ' . ($book['authors'] ?? '') . ' ' . ($book['isbn'] ?? '') . ' ' . ($book['category'] ?? ''));
+                if (! str_contains($haystack, mb_strtolower($search))) {
+                    return false;
+                }
+            }
+            return true;
+        })->values();
+
+        $perPage = 20;
+        $page = max(1, (int) $request->get('page', 1));
+        $books = new \Illuminate\Pagination\LengthAwarePaginator(
+            $filtered->forPage($page, $perPage)->values(),
+            $filtered->count(),
+            $perPage,
+            $page,
+            ['path' => $request->url(), 'query' => $request->query()]
+        );
+
+        $stats = [
+            'total' => $allBooks->count(),
+            'published' => $allBooks->filter(fn ($b) => ($b['is_published'] ?? true) !== false)->count(),
+            'draft' => $allBooks->filter(fn ($b) => ($b['is_published'] ?? true) === false)->count(),
+            'categories' => $categories->count(),
+        ];
+
+        return view('backoffice.ejournal.books', compact('books', 'categories', 'stats', 'search', 'category', 'status'));
+    }
+
+    public function booksStore(Request $request): RedirectResponse
+    {
+        $books = $this->readBooksCatalog();
+        $payload = $this->buildBookPayload($request);
+
+        $baseSlug = \Illuminate\Support\Str::slug($payload['title']) ?: 'buku-' . time();
+        $slug = $baseSlug;
+        $existingSlugs = array_column($books, 'slug');
+        $counter = 2;
+        while (in_array($slug, $existingSlugs, true)) {
+            $slug = $baseSlug . '-' . $counter++;
+        }
+
+        $payload['slug'] = $slug;
+        array_unshift($books, $payload);
+        $this->writeBooksCatalog($books);
+
+        return back()->with('success', 'Buku "' . $payload['title'] . '" berhasil ditambahkan.');
+    }
+
+    public function booksUpdate(Request $request, string $slug): RedirectResponse
+    {
+        $books = $this->readBooksCatalog();
+        $index = null;
+        foreach ($books as $i => $b) {
+            if (($b['slug'] ?? '') === $slug) {
+                $index = $i;
+                break;
+            }
+        }
+
+        abort_if($index === null, 404);
+
+        $existing = $books[$index];
+        $payload = $this->buildBookPayload($request, $existing);
+        $payload['slug'] = $existing['slug'];
+        if (isset($existing['detail_url'])) {
+            $payload['detail_url'] = $existing['detail_url'];
+        }
+
+        $books[$index] = $payload;
+        $this->writeBooksCatalog($books);
+
+        return back()->with('success', 'Buku "' . $payload['title'] . '" berhasil diperbarui.');
+    }
+
+    public function booksTogglePublish(string $slug): RedirectResponse
+    {
+        $books = $this->readBooksCatalog();
+        $found = false;
+        foreach ($books as &$b) {
+            if (($b['slug'] ?? '') === $slug) {
+                $b['is_published'] = ! (($b['is_published'] ?? true) !== false);
+                $found = true;
+                break;
+            }
+        }
+        unset($b);
+
+        abort_if(! $found, 404);
+        $this->writeBooksCatalog($books);
+
+        return back()->with('success', 'Status tayang buku berhasil diubah.');
+    }
+
+    public function booksDestroy(string $slug): RedirectResponse
+    {
+        $books = $this->readBooksCatalog();
+        $before = count($books);
+        $books = array_values(array_filter($books, fn ($b) => ($b['slug'] ?? '') !== $slug));
+
+        abort_if(count($books) === $before, 404);
+        $this->writeBooksCatalog($books);
+
+        return back()->with('success', 'Buku berhasil dihapus dari katalog.');
+    }
 }

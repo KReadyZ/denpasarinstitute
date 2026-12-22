@@ -839,6 +839,9 @@
     <a href="{{ route('backoffice.ejournal.proceedings.index') }}" class="{{ request()->routeIs('backoffice.ejournal.proceedings.*') ? 'active' : '' }}">
       <i class="fas fa-book"></i> Prosiding
     </a>
+    <a href="{{ route('backoffice.ejournal.books.index') }}" class="{{ request()->routeIs('backoffice.ejournal.books.*') ? 'active' : '' }}">
+      <i class="fas fa-book-bookmark"></i> Buku (Book)
+    </a>
     <a href="{{ route('backoffice.ejournal.team.index') }}" class="{{ request()->routeIs('backoffice.ejournal.team.*') ? 'active' : '' }}">
       <i class="fas fa-users-rectangle"></i> Tim Pengelola
     </a>
@@ -881,6 +884,9 @@
     </a>
     <a href="{{ route('backoffice.ejournal.proceedings.index') }}" class="{{ request()->routeIs('backoffice.ejournal.proceedings.*') ? 'active' : '' }}">
       <i class="fas fa-book"></i> Prosiding
+    </a>
+    <a href="{{ route('backoffice.ejournal.books.index') }}" class="{{ request()->routeIs('backoffice.ejournal.books.*') ? 'active' : '' }}">
+      <i class="fas fa-book-bookmark"></i> Buku (Book)
     </a>
     <a href="{{ route('backoffice.ejournal.team.index') }}" class="{{ request()->routeIs('backoffice.ejournal.team.*') ? 'active' : '' }}">
       <i class="fas fa-users-rectangle"></i> Tim Pengelola

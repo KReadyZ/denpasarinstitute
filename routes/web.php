@@ -185,6 +185,10 @@ Route::prefix('backoffice')->name('backoffice.')->group(function () {
         Route::prefix('faq')->name('faq.')->group(function () {
             Route::get('/',                     [BackofficeFaqController::class, 'index'])->name('index');
             Route::post('/',                    [BackofficeFaqController::class, 'store'])->name('store');
+            Route::post('/category',            [BackofficeFaqController::class, 'storeCategory'])->name('category.store');
+            Route::put('/category',             [BackofficeFaqController::class, 'updateCategory'])->name('category.update');
+            Route::patch('/category/toggle',    [BackofficeFaqController::class, 'toggleCategory'])->name('category.toggle');
+            Route::delete('/category',          [BackofficeFaqController::class, 'destroyCategory'])->name('category.destroy');
             Route::put('/{id}',                 [BackofficeFaqController::class, 'update'])->name('update');
             Route::patch('/{id}/toggle-active', [BackofficeFaqController::class, 'toggleActive'])->name('toggle-active');
             Route::delete('/{id}',              [BackofficeFaqController::class, 'destroy'])->name('destroy');
@@ -343,6 +347,12 @@ Route::prefix('backoffice')->name('backoffice.')->group(function () {
             Route::put('/proceedings/{id}',              [BackofficeEjournalController::class, 'proceedingsUpdate'])->name('proceedings.update');
             Route::patch('/proceedings/{id}/toggle',     [BackofficeEjournalController::class, 'proceedingsTogglePublish'])->name('proceedings.toggle');
             Route::delete('/proceedings/{id}',           [BackofficeEjournalController::class, 'proceedingsDestroy'])->name('proceedings.destroy');
+
+            Route::get('/books',                         [BackofficeEjournalController::class, 'booksIndex'])->name('books.index');
+            Route::post('/books',                        [BackofficeEjournalController::class, 'booksStore'])->name('books.store');
+            Route::put('/books/{slug}',                  [BackofficeEjournalController::class, 'booksUpdate'])->name('books.update');
+            Route::patch('/books/{slug}/toggle',         [BackofficeEjournalController::class, 'booksTogglePublish'])->name('books.toggle');
+            Route::delete('/books/{slug}',               [BackofficeEjournalController::class, 'booksDestroy'])->name('books.destroy');
 
             Route::get('/team',                          [BackofficeEjournalController::class, 'teamIndex'])->name('team.index');
             Route::post('/team',                         [BackofficeEjournalController::class, 'teamStore'])->name('team.store');
@@ -546,9 +556,12 @@ Route::get('/faq', function () {
 Route::prefix('ejournal')->name('ejournal.')->group(function () {
     Route::get('/', [EjournalPortalController::class, 'home'])->name('home');
     Route::get('/prosiding', [EjournalPortalController::class, 'proceedings'])->name('proceedings.index');
+    Route::get('/book', [EjournalPortalController::class, 'books'])->name('books.index');
+    Route::get('/book/{slug}', [EjournalPortalController::class, 'bookDetail'])->name('books.show');
     Route::get('/reputable-journals', [EjournalPortalController::class, 'reputableJournals'])->name('reputable-journals.index');
     Route::post('/form-pengelola', [EjournalPortalController::class, 'storeManagerApplication'])->name('manager-applications.store');
     Route::post('/form-reputable-journal', [EjournalPortalController::class, 'storeReputableJournal'])->name('reputable-journals.store');
+    Route::post('/form-buku', [EjournalPortalController::class, 'storeBookSubmission'])->name('books.store');
 });
 
 // Submit Form Kemitraan (Pop-up Modal)

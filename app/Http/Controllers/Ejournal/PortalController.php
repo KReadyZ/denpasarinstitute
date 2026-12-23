@@ -28,7 +28,7 @@ class PortalController extends Controller
             ->orderBy('id')
             ->get();
 
-        return view('ejournal.portal', [
+        return view('ejournal.home', [
             'settings' => $settings,
             'categories' => EjournalCategory::orderBy('sort_order')->orderBy('id')->get(),
             'journals' => $settings->journal_shuffle_on_load ? $journals->shuffle() : $journals,
@@ -49,18 +49,13 @@ class PortalController extends Controller
             ->orderBy('id')
             ->get();
 
-        return view('ejournal.portal', [
+        return view('ejournal.proceedings', [
             'settings' => EjournalSiteSetting::current(),
             'categories' => EjournalCategory::orderBy('sort_order')->orderBy('id')->get(),
-            'journals' => collect(),
             'proceedings' => $proceedings,
             'indexingFilters' => EjournalProceeding::indexingFilterOptions($proceedings),
-            'reputableJournals' => collect(),
-            'formJournals' => collect(),
-            'members' => collect(),
             'partners' => EjournalPartner::where('is_published', true)->orderBy('sort_order')->orderBy('id')->get(),
             'links' => EjournalPortalLink::where('is_published', true)->orderBy('sort_order')->orderBy('id')->get()->groupBy('placement'),
-            'showHomePage' => false,
             'proceedingPage' => true,
         ]);
     }
@@ -74,17 +69,13 @@ class PortalController extends Controller
             ->orderBy('id')
             ->get();
 
-        return view('ejournal.portal', [
+        return view('ejournal.reputable-journals', [
             'settings' => EjournalSiteSetting::current(),
             'categories' => EjournalCategory::orderBy('sort_order')->orderBy('id')->get(),
-            'journals' => collect(),
             'indexingFilters' => EjournalJournal::indexingFilterOptions($reputableJournals),
             'reputableJournals' => $reputableJournals,
-            'formJournals' => collect(),
-            'members' => collect(),
             'partners' => EjournalPartner::where('is_published', true)->orderBy('sort_order')->orderBy('id')->get(),
             'links' => EjournalPortalLink::where('is_published', true)->orderBy('sort_order')->orderBy('id')->get()->groupBy('placement'),
-            'showHomePage' => false,
             'reputablePage' => true,
         ]);
     }
@@ -115,18 +106,13 @@ class PortalController extends Controller
             ->unique()
             ->values();
 
-        return view('ejournal.portal', [
+        return view('ejournal.books', [
             'settings' => EjournalSiteSetting::current(),
             'categories' => EjournalCategory::orderBy('sort_order')->orderBy('id')->get(),
-            'journals' => collect(),
-            'reputableJournals' => collect(),
-            'formJournals' => collect(),
-            'members' => collect(),
             'books' => $books,
             'bookCategories' => $bookCategories,
             'partners' => EjournalPartner::where('is_published', true)->orderBy('sort_order')->orderBy('id')->get(),
             'links' => EjournalPortalLink::where('is_published', true)->orderBy('sort_order')->orderBy('id')->get()->groupBy('placement'),
-            'showHomePage' => false,
             'bookPage' => true,
         ]);
     }
@@ -144,19 +130,13 @@ class PortalController extends Controller
             && ($item['category'] ?? '') !== ($book['category'] ?? ''));
         $relatedBooks = $sameCategory->concat($others)->take(4)->values();
 
-        return view('ejournal.portal', [
+        return view('ejournal.book-detail', [
             'settings' => EjournalSiteSetting::current(),
             'categories' => EjournalCategory::orderBy('sort_order')->orderBy('id')->get(),
-            'journals' => collect(),
-            'reputableJournals' => collect(),
-            'formJournals' => collect(),
-            'members' => collect(),
-            'books' => collect(),
             'book' => $book,
             'relatedBooks' => $relatedBooks,
             'partners' => EjournalPartner::where('is_published', true)->orderBy('sort_order')->orderBy('id')->get(),
             'links' => EjournalPortalLink::where('is_published', true)->orderBy('sort_order')->orderBy('id')->get()->groupBy('placement'),
-            'showHomePage' => false,
             'bookDetailPage' => true,
         ]);
     }
@@ -358,7 +338,7 @@ class PortalController extends Controller
             'roles' => ['nullable', 'array'],
             'roles.*' => ['string', Rule::in(EjournalManagerApplication::ROLE_OPTIONS)],
             'journals' => ['nullable', 'array'],
-            'journals.*' => ['integer', Rule::exists('ejournal.journals', 'id')->where('is_published', true)],
+            'journals.*' => ['integer', Rule::exists('ejournal_journals', 'id')->where('is_published', true)],
             'short_profile' => ['nullable', 'string', 'max:5000'],
             'photo' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:9216'],
             'orcid_id' => ['nullable', 'string', 'max:100'],
@@ -426,7 +406,7 @@ class PortalController extends Controller
 
         $validated = $request->validateWithBag('reputableJournal', [
             'title' => ['required', 'string', 'max:255'],
-            'code' => ['required', 'string', 'max:255', 'unique:ejournal.journals,code'],
+            'code' => ['required', 'string', 'max:255', 'unique:ejournal_journals,code'],
             'issn' => ['nullable', 'string', 'max:255'],
             'publisher' => ['nullable', 'string', 'max:255'],
             'official_email' => ['nullable', 'email', 'max:255'],

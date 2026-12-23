@@ -32,15 +32,9 @@ class EjournalBackofficeTest extends TestCase
 
         Config::set('database.default', 'sqlite');
         Config::set('database.connections.sqlite.database', ':memory:');
-        Config::set('database.connections.ejournal', [
-            'driver' => 'sqlite',
-            'database' => ':memory:',
-            'prefix' => '',
-            'foreign_key_constraints' => true,
-        ]);
+        Config::set('database.connections.sqlite.foreign_key_constraints', true);
 
         DB::purge('sqlite');
-        DB::purge('ejournal');
 
         $this->createDefaultTables();
         $this->createEjournalTables();
@@ -79,18 +73,16 @@ class EjournalBackofficeTest extends TestCase
 
     private function createEjournalTables(): void
     {
-        $schema = Schema::connection('ejournal');
-
-        $schema->create('categories', function (Blueprint $table) {
+        Schema::create('ejournal_categories', function (Blueprint $table) {
             $table->id();
             $table->string('name')->unique();
             $table->unsignedInteger('sort_order')->default(0);
             $table->timestamps();
         });
 
-        $schema->create('journals', function (Blueprint $table) {
+        Schema::create('ejournal_journals', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('category_id')->nullable()->constrained('categories')->nullOnDelete();
+            $table->foreignId('category_id')->nullable()->constrained('ejournal_categories')->nullOnDelete();
             $table->string('code')->unique();
             $table->string('title');
             $table->text('description');
@@ -108,9 +100,9 @@ class EjournalBackofficeTest extends TestCase
             $table->timestamps();
         });
 
-        $schema->create('proceedings', function (Blueprint $table) {
+        Schema::create('ejournal_proceedings', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('category_id')->nullable()->constrained('categories')->nullOnDelete();
+            $table->foreignId('category_id')->nullable()->constrained('ejournal_categories')->nullOnDelete();
             $table->string('code')->unique();
             $table->string('title');
             $table->text('description');
@@ -128,7 +120,7 @@ class EjournalBackofficeTest extends TestCase
             $table->timestamps();
         });
 
-        $schema->create('team_members', function (Blueprint $table) {
+        Schema::create('ejournal_team_members', function (Blueprint $table) {
             $table->id();
             $table->string('name');
             $table->string('initials', 4);
@@ -146,7 +138,7 @@ class EjournalBackofficeTest extends TestCase
             $table->timestamps();
         });
 
-        $schema->create('journal_manager_applications', function (Blueprint $table) {
+        Schema::create('ejournal_manager_applications', function (Blueprint $table) {
             $table->id();
             $table->string('full_name');
             $table->string('whatsapp', 50);
@@ -169,7 +161,7 @@ class EjournalBackofficeTest extends TestCase
             $table->timestamps();
         });
 
-        $schema->create('portal_links', function (Blueprint $table) {
+        Schema::create('ejournal_portal_links', function (Blueprint $table) {
             $table->id();
             $table->string('label');
             $table->string('url', 2048);
@@ -179,7 +171,7 @@ class EjournalBackofficeTest extends TestCase
             $table->timestamps();
         });
 
-        $schema->create('partners', function (Blueprint $table) {
+        Schema::create('ejournal_partners', function (Blueprint $table) {
             $table->id();
             $table->string('name');
             $table->string('category')->default('MITRA INDUSTRI');
@@ -191,7 +183,7 @@ class EjournalBackofficeTest extends TestCase
             $table->timestamps();
         });
 
-        $schema->create('site_settings', function (Blueprint $table) {
+        Schema::create('ejournal_site_settings', function (Blueprint $table) {
             $table->id();
             $table->string('site_name')->default('Denpasar Institute');
             $table->string('tagline')->default('Research & Innovation');

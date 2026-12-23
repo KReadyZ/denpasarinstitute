@@ -141,27 +141,25 @@ class DashboardController extends Controller
         ];
 
         try {
-            $schema = Schema::connection('ejournal');
-
-            if ($schema->hasTable('journals')) {
+            if (Schema::hasTable('ejournal_journals')) {
                 $stats['published_journals'] = EjournalJournal::where('is_published', true)->count();
                 $stats['reputable_journals'] = EjournalJournal::where('is_published', true)->where('is_reputable', true)->count();
                 $stats['draft_journals'] = EjournalJournal::where('is_published', false)->count();
             }
 
-            if ($schema->hasTable('proceedings')) {
+            if (Schema::hasTable('ejournal_proceedings')) {
                 $stats['published_proceedings'] = EjournalProceeding::where('is_published', true)->count();
             }
 
-            if ($schema->hasTable('journal_manager_applications')) {
+            if (Schema::hasTable('ejournal_manager_applications')) {
                 $stats['total_applications'] = EjournalManagerApplication::count();
             }
 
-            if ($schema->hasTable('team_members')) {
+            if (Schema::hasTable('ejournal_team_members')) {
                 $stats['total_members'] = EjournalTeamMember::where('is_published', true)->count();
             }
 
-            if ($schema->hasTable('categories')) {
+            if (Schema::hasTable('ejournal_categories')) {
                 $stats['total_categories'] = EjournalCategory::count();
             }
         } catch (\Throwable $e) {
@@ -174,11 +172,11 @@ class DashboardController extends Controller
     private function loadRecentEjournalApplications()
     {
         try {
-            if (Schema::connection('ejournal')->hasTable('journal_manager_applications')) {
+            if (Schema::hasTable('ejournal_manager_applications')) {
                 return EjournalManagerApplication::orderByDesc('created_at')->take(5)->get();
             }
         } catch (\Throwable $e) {
-            // Return empty collection if ejournal database is unavailable.
+            // Return empty collection if ejournal table is unavailable.
         }
 
         return collect();

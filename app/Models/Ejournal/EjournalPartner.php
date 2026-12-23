@@ -6,9 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class EjournalPartner extends Model
 {
-    protected $connection = 'ejournal';
-
-    protected $table = 'partners';
+    protected $table = 'ejournal_partners';
 
     public const CATEGORY_OPTIONS = [
         'MITRA INDUSTRI' => 'MITRA INDUSTRI',

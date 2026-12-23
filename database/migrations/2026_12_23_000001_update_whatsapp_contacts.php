@@ -44,16 +44,17 @@ return new class extends Migration
             }
         }
 
-        // Sync E-Journal portal email if ejournal connection is available
-        try {
-            if (Schema::connection('ejournal')->hasTable('site_settings')) {
-                DB::connection('ejournal')->table('site_settings')->update([
-                    'email' => 'partners@denpasarinstitute.com',
-                ]);
-            }
-        } catch (\Throwable $e) {
-            // Safe no-op if ejournal DB is not configured in this environment
+        // =========================================================================
+        // [MODULE: EJOURNAL] — BEGIN (Sync E-Journal portal email in single DB)
+        // =========================================================================
+        if (Schema::hasTable('ejournal_site_settings')) {
+            DB::table('ejournal_site_settings')->update([
+                'email' => 'partners@denpasarinstitute.com',
+            ]);
         }
+        // =========================================================================
+        // [MODULE: EJOURNAL] — END
+        // =========================================================================
     }
 
     public function down(): void

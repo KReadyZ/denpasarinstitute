@@ -6,9 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class EjournalTeamMember extends Model
 {
-    protected $connection = 'ejournal';
-
-    protected $table = 'team_members';
+    protected $table = 'ejournal_team_members';
 
     protected $fillable = [
         'name',

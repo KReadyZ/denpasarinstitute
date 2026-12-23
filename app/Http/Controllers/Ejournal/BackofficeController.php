@@ -220,9 +220,9 @@ class BackofficeController extends Controller
         }
 
         $validated = $request->validate([
-            'code' => 'required|string|max:255|unique:ejournal.journals,code',
+            'code' => 'required|string|max:255|unique:ejournal_journals,code',
             'title' => 'required|string|max:255',
-            'category_id' => 'nullable|exists:ejournal.categories,id',
+            'category_id' => 'nullable|exists:ejournal_categories,id',
             'description' => 'required|string|max:10000',
             'issn' => 'nullable|string|max:255',
             'publisher' => 'nullable|string|max:255',
@@ -267,9 +267,9 @@ class BackofficeController extends Controller
         }
 
         $validated = $request->validate([
-            'code' => 'required|string|max:255|unique:ejournal.journals,code,' . $journal->id,
+            'code' => 'required|string|max:255|unique:ejournal_journals,code,' . $journal->id,
             'title' => 'required|string|max:255',
-            'category_id' => 'nullable|exists:ejournal.categories,id',
+            'category_id' => 'nullable|exists:ejournal_categories,id',
             'description' => 'required|string|max:10000',
             'issn' => 'nullable|string|max:255',
             'publisher' => 'nullable|string|max:255',
@@ -357,7 +357,7 @@ class BackofficeController extends Controller
     public function categoriesStore(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:ejournal.categories,name',
+            'name' => 'required|string|max:255|unique:ejournal_categories,name',
             'sort_order' => 'nullable|integer|min:0',
         ]);
 
@@ -373,7 +373,7 @@ class BackofficeController extends Controller
     {
         $category = EjournalCategory::findOrFail($id);
         $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:ejournal.categories,name,' . $category->id,
+            'name' => 'required|string|max:255|unique:ejournal_categories,name,' . $category->id,
             'sort_order' => 'nullable|integer|min:0',
         ]);
 
@@ -443,9 +443,9 @@ class BackofficeController extends Controller
         }
 
         $validated = $request->validate([
-            'code' => 'required|string|max:255|unique:ejournal.proceedings,code',
+            'code' => 'required|string|max:255|unique:ejournal_proceedings,code',
             'title' => 'required|string|max:255',
-            'category_id' => 'nullable|exists:ejournal.categories,id',
+            'category_id' => 'nullable|exists:ejournal_categories,id',
             'description' => 'required|string|max:10000',
             'isbn_issn' => 'nullable|string|max:255',
             'organizer' => 'nullable|string|max:255',
@@ -491,9 +491,9 @@ class BackofficeController extends Controller
         }
 
         $validated = $request->validate([
-            'code' => 'required|string|max:255|unique:ejournal.proceedings,code,' . $proceeding->id,
+            'code' => 'required|string|max:255|unique:ejournal_proceedings,code,' . $proceeding->id,
             'title' => 'required|string|max:255',
-            'category_id' => 'nullable|exists:ejournal.categories,id',
+            'category_id' => 'nullable|exists:ejournal_categories,id',
             'description' => 'required|string|max:10000',
             'isbn_issn' => 'nullable|string|max:255',
             'organizer' => 'nullable|string|max:255',

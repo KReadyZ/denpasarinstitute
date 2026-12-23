@@ -22,17 +22,13 @@ class EjournalPortalTest extends TestCase
         Storage::fake('public');
         Storage::fake('local');
 
-        Config::set('database.connections.ejournal', [
-            'driver' => 'sqlite',
-            'database' => ':memory:',
-            'prefix' => '',
-            'foreign_key_constraints' => true,
-        ]);
+        Config::set('database.default', 'sqlite');
+        Config::set('database.connections.sqlite.database', ':memory:');
+        Config::set('database.connections.sqlite.foreign_key_constraints', true);
 
-        DB::purge('ejournal');
+        DB::purge('sqlite');
 
         Artisan::call('migrate', [
-            '--database' => 'ejournal',
             '--path' => 'database/migrations/ejournal',
             '--force' => true,
         ]);
@@ -108,10 +104,10 @@ class EjournalPortalTest extends TestCase
             'description' => 'Jurnal uji reputasi.',
         ])->assertRedirect(route('ejournal.reputable-journals.index'));
 
-        $this->assertDatabaseHas('journals', [
+        $this->assertDatabaseHas('ejournal_journals', [
             'code' => 'IJT-TEST',
             'is_reputable' => 1,
             'is_published' => 0,
-        ], 'ejournal');
+        ]);
     }
 }

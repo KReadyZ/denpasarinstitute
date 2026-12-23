@@ -25,6 +25,14 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useBootstrapFive();
 
+        // =========================================================================
+        // [MODULE: EJOURNAL] — BEGIN (Load E-Journal Migrations from Subfolder)
+        // =========================================================================
+        $this->loadMigrationsFrom(database_path('migrations/ejournal'));
+        // =========================================================================
+        // [MODULE: EJOURNAL] — END
+        // =========================================================================
+
         // Share $allDivisi ke layout.app dengan caching 1 jam
         View::composer('layouts.app', function ($view) {
             $allDivisi = Cache::remember('all_divisi_active', 3600, function() {

@@ -7,9 +7,7 @@ use Illuminate\Support\Facades\Storage;
 
 class EjournalManagerApplication extends Model
 {
-    protected $connection = 'ejournal';
-
-    protected $table = 'journal_manager_applications';
+    protected $table = 'ejournal_manager_applications';
 
     public const array ROLE_OPTIONS = [
         'Editorial Board',

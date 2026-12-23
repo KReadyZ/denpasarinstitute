@@ -11,7 +11,6 @@ use App\Models\Ejournal\EjournalPortalLink;
 use App\Models\Ejournal\EjournalProceeding;
 use App\Models\Ejournal\EjournalSiteSetting;
 use App\Models\Ejournal\EjournalTeamMember;
-use App\Support\EjournalMedia;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -450,7 +449,7 @@ class PortalController extends Controller
         );
 
         $coverPath = $request->hasFile('cover')
-            ? EjournalMedia::store($request->file('cover'), 'journals')
+            ? $request->file('cover')->store('journals', 'public')
             : null;
 
         EjournalJournal::create([

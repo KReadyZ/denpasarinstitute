@@ -144,9 +144,9 @@
           <div class="form-row">
             <div class="form-group" style="margin-bottom:0;">
               <label>Cover Prosiding (JPG/PNG/WEBP, maks. 4 MB)</label>
-              @if(\App\Support\EjournalMedia::exists($p->cover))
+              @if($p->cover && \Illuminate\Support\Facades\Storage::disk('public')->exists($p->cover))
                 <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:8px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;">
-                  <img src="{{ \App\Support\EjournalMedia::url($p->cover) }}" alt="Cover {{ $p->code }}" style="width:56px;height:70px;object-fit:cover;border-radius:4px;border:1px solid #cbd5e1;">
+                  <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($p->cover) }}" alt="Cover {{ $p->code }}" style="width:56px;height:70px;object-fit:cover;border-radius:4px;border:1px solid #cbd5e1;">
                   <label style="display:flex;align-items:center;gap:6px;margin:0;font-weight:500;color:#dc2626;"><input type="checkbox" name="remove_cover" value="1"> Hapus cover saat ini</label>
                 </div>
               @endif

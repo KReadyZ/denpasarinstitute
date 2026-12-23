@@ -24,8 +24,8 @@
                                 <div class="partner-item">
                             @endif
                                 <div class="partner-logo-box" aria-hidden="true">
-                                    @if (\App\Support\EjournalMedia::exists($partner->logo))
-                                        <img src="{{ \App\Support\EjournalMedia::url($partner->logo) }}" alt="{{ $partner->name }}" loading="lazy">
+                                    @if ($partner->logo && \Illuminate\Support\Facades\Storage::disk('public')->exists($partner->logo))
+                                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($partner->logo) }}" alt="{{ $partner->name }}" loading="lazy">
                                     @else
                                         <svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h2m2 0h2M9 14h2m2 0h2M10 21v-4h4v4"/></svg>
                                     @endif

@@ -1,7 +1,9 @@
 @props(['journal', 'isReputablePage' => false])
 @php
     $journalIndexLinks = collect($journal->indexingEntries());
-    $coverUrl = \App\Support\EjournalMedia::url($journal->cover, asset('images/journal-dummy.jpg'));
+    $coverUrl = ($journal->cover && \Illuminate\Support\Facades\Storage::disk('public')->exists($journal->cover))
+        ? \Illuminate\Support\Facades\Storage::disk('public')->url($journal->cover)
+        : asset('images/journal-dummy.jpg');
     $submitUrl = $journal->submission_url ?: $journal->journal_url ?: $journal->ojs_url;
 @endphp
 <article class="journal-card" data-category="{{ $journal->category?->name }}" data-indexers="{{ $journalIndexLinks->pluck('key')->implode(' ') }}" data-title="{{ $journal->title }} {{ $journal->code }} {{ $journal->issn }}">

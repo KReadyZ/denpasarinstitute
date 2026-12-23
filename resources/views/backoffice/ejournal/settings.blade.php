@@ -35,9 +35,9 @@
       <div class="form-row">
         <div class="form-group">
           <label>Logo (JPG/PNG/WEBP, maks. 4 MB)</label>
-          @if(\App\Support\EjournalMedia::exists($settings->logo))
+          @if($settings->logo && \Illuminate\Support\Facades\Storage::disk('public')->exists($settings->logo))
             <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:8px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;">
-              <img src="{{ \App\Support\EjournalMedia::url($settings->logo) }}" alt="Logo Portal" style="height:44px;width:auto;max-width:120px;object-fit:contain;border-radius:4px;">
+              <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($settings->logo) }}" alt="Logo Portal" style="height:44px;width:auto;max-width:120px;object-fit:contain;border-radius:4px;">
               <label style="display:flex;align-items:center;gap:6px;margin:0;font-weight:500;color:#dc2626;"><input type="checkbox" name="remove_logo" value="1"> Hapus logo</label>
             </div>
           @endif
@@ -45,9 +45,9 @@
         </div>
         <div class="form-group">
           <label>Foto Banner Utama (JPG/PNG/WEBP, maks. 8 MB)</label>
-          @if(\App\Support\EjournalMedia::exists($settings->banner))
+          @if($settings->banner && \Illuminate\Support\Facades\Storage::disk('public')->exists($settings->banner))
             <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:8px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;">
-              <img src="{{ \App\Support\EjournalMedia::url($settings->banner) }}" alt="Banner Utama" style="height:44px;width:88px;object-fit:cover;border-radius:4px;border:1px solid #cbd5e1;">
+              <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($settings->banner) }}" alt="Banner Utama" style="height:44px;width:88px;object-fit:cover;border-radius:4px;border:1px solid #cbd5e1;">
               <label style="display:flex;align-items:center;gap:6px;margin:0;font-weight:500;color:#dc2626;"><input type="checkbox" name="remove_banner" value="1"> Hapus banner</label>
             </div>
           @endif
@@ -65,12 +65,12 @@
         <label>Gambar Slider Hero (Maksimal 10 gambar, JPG/PNG/WEBP, maks. 8 MB/file)</label>
         <div id="heroSlidesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:10px;">
           @foreach($heroSlides as $slidePath)
-            @php($slideExists = \App\Support\EjournalMedia::exists($slidePath))
+            @php($slideExists = $slidePath && \Illuminate\Support\Facades\Storage::disk('public')->exists($slidePath))
             <div class="hero-slide-card" draggable="true" style="border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;background:#fff;cursor:grab;">
               <input type="hidden" name="existing_hero_slides[]" value="{{ $slidePath }}">
               <div style="height:96px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;overflow:hidden;">
                 @if($slideExists)
-                  <img src="{{ \App\Support\EjournalMedia::url($slidePath) }}" alt="Slide" style="width:100%;height:100%;object-fit:cover;pointer-events:none;">
+                  <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($slidePath) }}" alt="Slide" style="width:100%;height:100%;object-fit:cover;pointer-events:none;">
                 @else
                   <small class="text-muted">File tidak ditemukan</small>
                 @endif
@@ -303,8 +303,8 @@
         <tr data-row="{{ $pt->row_number }}" data-status="{{ $pt->is_published ? '1' : '0' }}" data-search="{{ mb_strtolower($pt->name . ' ' . $pt->category) }}">
           <td><input type="checkbox" class="ej-bulk-check" data-bulk-scope="partners" value="{{ $pt->id }}" aria-label="Pilih {{ $pt->name }}"></td>
           <td>
-            @if(\App\Support\EjournalMedia::exists($pt->logo))
-              <img src="{{ \App\Support\EjournalMedia::url($pt->logo) }}" alt="{{ $pt->name }}" style="width:36px;height:36px;border-radius:50%;object-fit:contain;background:#f8fafc;border:1px solid #cbd5e1;padding:2px;">
+            @if($pt->logo && \Illuminate\Support\Facades\Storage::disk('public')->exists($pt->logo))
+              <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($pt->logo) }}" alt="{{ $pt->name }}" style="width:36px;height:36px;border-radius:50%;object-fit:contain;background:#f8fafc;border:1px solid #cbd5e1;padding:2px;">
             @else
               <div style="width:36px;height:36px;border-radius:50%;background:#f1f5f9;color:#64748b;display:flex;align-items:center;justify-content:center;border:1px solid #e2e8f0;"><i class="fas fa-building" style="font-size:0.85rem;"></i></div>
             @endif
@@ -408,9 +408,9 @@
           <div class="form-group"><label>Link Website Mitra (Opsional)</label><input type="url" name="url" value="{{ $pt->url }}" placeholder="https://..."></div>
           <div class="form-group">
             <label>Logo Mitra (JPG/PNG/WEBP/SVG, maks. 4 MB)</label>
-            @if(\App\Support\EjournalMedia::exists($pt->logo))
+            @if($pt->logo && \Illuminate\Support\Facades\Storage::disk('public')->exists($pt->logo))
               <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:8px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;">
-                <img src="{{ \App\Support\EjournalMedia::url($pt->logo) }}" alt="{{ $pt->name }}" style="width:48px;height:48px;object-fit:contain;border-radius:6px;background:#fff;border:1px solid #cbd5e1;padding:2px;">
+                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($pt->logo) }}" alt="{{ $pt->name }}" style="width:48px;height:48px;object-fit:contain;border-radius:6px;background:#fff;border:1px solid #cbd5e1;padding:2px;">
                 <label style="display:flex;align-items:center;gap:6px;margin:0;font-weight:500;color:#dc2626;"><input type="checkbox" name="remove_logo" value="1"> Hapus logo saat ini</label>
               </div>
             @endif

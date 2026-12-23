@@ -216,9 +216,9 @@
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label>Cover Jurnal (JPG/PNG/WEBP, maks. 4 MB)</label>
-            @if(\App\Support\EjournalMedia::exists($j->cover))
+            @if($j->cover && \Illuminate\Support\Facades\Storage::disk('public')->exists($j->cover))
               <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:8px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;">
-                <img src="{{ \App\Support\EjournalMedia::url($j->cover) }}" alt="Cover {{ $j->code }}" style="width:64px;height:80px;object-fit:cover;border-radius:4px;border:1px solid #cbd5e1;">
+                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($j->cover) }}" alt="Cover {{ $j->code }}" style="width:64px;height:80px;object-fit:cover;border-radius:4px;border:1px solid #cbd5e1;">
                 <label style="display:flex;align-items:center;gap:6px;margin:0;font-weight:500;color:#dc2626;"><input type="checkbox" name="remove_cover" value="1"> Hapus cover saat ini</label>
               </div>
             @endif

@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\Ejournal;
 
 use App\Models\Ejournal\EjournalCategory;
 use App\Models\Ejournal\EjournalJournal;

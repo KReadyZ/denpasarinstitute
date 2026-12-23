@@ -64,6 +64,9 @@ return [
             ]) : [],
         ],
 
+        // =========================================================================
+        // [MODULE: EJOURNAL] — BEGIN (Dedicated Database Connection)
+        // =========================================================================
         'ejournal' => [
             'driver' => 'mysql',
             'url' => env('EJOURNAL_DB_URL'),
@@ -83,6 +86,9 @@ return [
                 (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
+        // =========================================================================
+        // [MODULE: EJOURNAL] — END
+        // =========================================================================
 
         'mariadb' => [
             'driver' => 'mariadb',

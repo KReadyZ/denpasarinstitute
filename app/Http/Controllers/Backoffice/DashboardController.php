@@ -6,11 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Admission;
 use App\Models\Berita;
 use App\Models\Divisi;
+// === [MODULE: EJOURNAL] — BEGIN ===
 use App\Models\Ejournal\EjournalCategory;
 use App\Models\Ejournal\EjournalJournal;
 use App\Models\Ejournal\EjournalManagerApplication;
 use App\Models\Ejournal\EjournalProceeding;
 use App\Models\Ejournal\EjournalTeamMember;
+// === [MODULE: EJOURNAL] — END ===
 use App\Models\Event;
 use App\Models\HeroSlider;
 use App\Models\Statistic;
@@ -81,11 +83,17 @@ class DashboardController extends Controller
             $data['showSuperadminStats'] = true;
         }
 
+        // =========================================================================
+        // [MODULE: EJOURNAL] — BEGIN (Dashboard Stats Loader)
+        // =========================================================================
         if (in_array($role, ['superadmin', 'jurnal'])) {
             $data['showEjournalStats'] = true;
             $data['ejournalStats'] = $this->loadEjournalStats();
             $data['recentEjournalApplications'] = $this->loadRecentEjournalApplications();
         }
+        // =========================================================================
+        // [MODULE: EJOURNAL] — END
+        // =========================================================================
 
         if ($role === 'finance') {
             return redirect()->route('backoffice.cashflow.index');
@@ -111,6 +119,10 @@ class DashboardController extends Controller
 
         return view('backoffice.dashboard', $data);
     }
+
+    // =========================================================================
+    // [MODULE: EJOURNAL] — BEGIN (Stats & Recent Applications Helpers)
+    // =========================================================================
 
     /**
      * @return array<string, int|bool>
@@ -171,4 +183,8 @@ class DashboardController extends Controller
 
         return collect();
     }
+
+    // =========================================================================
+    // [MODULE: EJOURNAL] — END
+    // =========================================================================
 }

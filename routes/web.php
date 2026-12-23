@@ -40,8 +40,6 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\DivisiController;
 use App\Http\Controllers\PartnerDetailController;
 use App\Http\Controllers\MitraKlienController;
-use App\Http\Controllers\Ejournal\PortalController as EjournalPortalController;
-use App\Http\Controllers\Backoffice\EjournalController as BackofficeEjournalController;
 use App\Http\Controllers\Backoffice\FaqController as BackofficeFaqController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -62,9 +60,11 @@ Route::prefix('backoffice')->name('backoffice.')->group(function () {
             if (auth()->check() && auth()->user()->role === 'finance') {
                 return redirect()->route('backoffice.cashflow.index');
             }
+            // === [MODULE: EJOURNAL] — BEGIN ===
             if (auth()->check() && auth()->user()->role === 'jurnal') {
                 return redirect()->route('backoffice.ejournal.journals.index');
             }
+            // === [MODULE: EJOURNAL] — END ===
             if (auth()->check() && auth()->user()->role === 'admin') {
                 return redirect()->route('backoffice.admission.index');
             }
@@ -325,62 +325,7 @@ Route::prefix('backoffice')->name('backoffice.')->group(function () {
         });
     });
 
-    // Khusus Super Admin & Admin Jurnal: Manajemen Backoffice E-Journal
-    Route::middleware(['backoffice:superadmin,jurnal'])->group(function () {
-        Route::prefix('ejournal')->name('ejournal.')->group(function () {
-            Route::get('/journals',                      [BackofficeEjournalController::class, 'journalsIndex'])->name('journals.index');
-            Route::post('/journals',                     [BackofficeEjournalController::class, 'journalsStore'])->name('journals.store');
-            Route::delete('/journals-bulk',              [BackofficeEjournalController::class, 'journalsBulkDestroy'])->name('journals.bulk-destroy');
-            Route::put('/journals/{id}',                 [BackofficeEjournalController::class, 'journalsUpdate'])->name('journals.update');
-            Route::patch('/journals/{id}/toggle',        [BackofficeEjournalController::class, 'journalsTogglePublish'])->name('journals.toggle');
-            Route::delete('/journals/{id}',              [BackofficeEjournalController::class, 'journalsDestroy'])->name('journals.destroy');
-
-            Route::get('/categories',                    [BackofficeEjournalController::class, 'categoriesIndex'])->name('categories.index');
-            Route::post('/categories',                   [BackofficeEjournalController::class, 'categoriesStore'])->name('categories.store');
-            Route::delete('/categories-bulk',            [BackofficeEjournalController::class, 'categoriesBulkDestroy'])->name('categories.bulk-destroy');
-            Route::put('/categories/{id}',               [BackofficeEjournalController::class, 'categoriesUpdate'])->name('categories.update');
-            Route::delete('/categories/{id}',            [BackofficeEjournalController::class, 'categoriesDestroy'])->name('categories.destroy');
-
-            Route::get('/proceedings',                   [BackofficeEjournalController::class, 'proceedingsIndex'])->name('proceedings.index');
-            Route::post('/proceedings',                  [BackofficeEjournalController::class, 'proceedingsStore'])->name('proceedings.store');
-            Route::delete('/proceedings-bulk',           [BackofficeEjournalController::class, 'proceedingsBulkDestroy'])->name('proceedings.bulk-destroy');
-            Route::put('/proceedings/{id}',              [BackofficeEjournalController::class, 'proceedingsUpdate'])->name('proceedings.update');
-            Route::patch('/proceedings/{id}/toggle',     [BackofficeEjournalController::class, 'proceedingsTogglePublish'])->name('proceedings.toggle');
-            Route::delete('/proceedings/{id}',           [BackofficeEjournalController::class, 'proceedingsDestroy'])->name('proceedings.destroy');
-
-            Route::get('/books',                         [BackofficeEjournalController::class, 'booksIndex'])->name('books.index');
-            Route::post('/books',                        [BackofficeEjournalController::class, 'booksStore'])->name('books.store');
-            Route::put('/books/{slug}',                  [BackofficeEjournalController::class, 'booksUpdate'])->name('books.update');
-            Route::patch('/books/{slug}/toggle',         [BackofficeEjournalController::class, 'booksTogglePublish'])->name('books.toggle');
-            Route::delete('/books/{slug}',               [BackofficeEjournalController::class, 'booksDestroy'])->name('books.destroy');
-
-            Route::get('/team',                          [BackofficeEjournalController::class, 'teamIndex'])->name('team.index');
-            Route::post('/team',                         [BackofficeEjournalController::class, 'teamStore'])->name('team.store');
-            Route::delete('/team-bulk',                  [BackofficeEjournalController::class, 'teamBulkDestroy'])->name('team.bulk-destroy');
-            Route::put('/team/{id}',                     [BackofficeEjournalController::class, 'teamUpdate'])->name('team.update');
-            Route::patch('/team/{id}/toggle',            [BackofficeEjournalController::class, 'teamTogglePublish'])->name('team.toggle');
-            Route::delete('/team/{id}',                  [BackofficeEjournalController::class, 'teamDestroy'])->name('team.destroy');
-
-            Route::get('/applications',                  [BackofficeEjournalController::class, 'applicationsIndex'])->name('applications.index');
-            Route::delete('/applications-bulk',          [BackofficeEjournalController::class, 'applicationsBulkDestroy'])->name('applications.bulk-destroy');
-            Route::get('/applications/{id}/file/{type}', [BackofficeEjournalController::class, 'applicationsDownload'])->name('applications.download');
-            Route::put('/applications/{id}',             [BackofficeEjournalController::class, 'applicationsUpdate'])->name('applications.update');
-            Route::delete('/applications/{id}',          [BackofficeEjournalController::class, 'applicationsDestroy'])->name('applications.destroy');
-
-            Route::get('/settings',                      [BackofficeEjournalController::class, 'settingsIndex'])->name('settings.index');
-            Route::put('/settings',                      [BackofficeEjournalController::class, 'settingsUpdate'])->name('settings.update');
-            Route::post('/settings/links',               [BackofficeEjournalController::class, 'linksStore'])->name('links.store');
-            Route::delete('/settings/links-bulk',        [BackofficeEjournalController::class, 'linksBulkDestroy'])->name('links.bulk-destroy');
-            Route::put('/settings/links/{id}',           [BackofficeEjournalController::class, 'linksUpdate'])->name('links.update');
-            Route::patch('/settings/links/{id}/toggle',  [BackofficeEjournalController::class, 'linksTogglePublish'])->name('links.toggle');
-            Route::delete('/settings/links/{id}',        [BackofficeEjournalController::class, 'linksDestroy'])->name('links.destroy');
-            Route::post('/settings/partners',            [BackofficeEjournalController::class, 'partnersStore'])->name('partners.store');
-            Route::delete('/settings/partners-bulk',     [BackofficeEjournalController::class, 'partnersBulkDestroy'])->name('partners.bulk-destroy');
-            Route::put('/settings/partners/{id}',        [BackofficeEjournalController::class, 'partnersUpdate'])->name('partners.update');
-            Route::patch('/settings/partners/{id}/toggle', [BackofficeEjournalController::class, 'partnersTogglePublish'])->name('partners.toggle');
-            Route::delete('/settings/partners/{id}',     [BackofficeEjournalController::class, 'partnersDestroy'])->name('partners.destroy');
-        });
-    });
+    // Khusus Super Admin & Admin Jurnal: lihat routes/ejournal.php
 
     Route::middleware(['backoffice:superadmin,finance'])->group(function () {
             // Buku Kas Keuangan (Pemasukan & Pengeluaran)
@@ -552,17 +497,15 @@ Route::get('/faq', function () {
     return view('faq');
 })->name('faq');
 
-// Portal Publik E-Journal Denpasar Institute (Terintegrasi)
-Route::prefix('ejournal')->name('ejournal.')->group(function () {
-    Route::get('/', [EjournalPortalController::class, 'home'])->name('home');
-    Route::get('/prosiding', [EjournalPortalController::class, 'proceedings'])->name('proceedings.index');
-    Route::get('/book', [EjournalPortalController::class, 'books'])->name('books.index');
-    Route::get('/book/{slug}', [EjournalPortalController::class, 'bookDetail'])->name('books.show');
-    Route::get('/reputable-journals', [EjournalPortalController::class, 'reputableJournals'])->name('reputable-journals.index');
-    Route::post('/form-pengelola', [EjournalPortalController::class, 'storeManagerApplication'])->name('manager-applications.store');
-    Route::post('/form-reputable-journal', [EjournalPortalController::class, 'storeReputableJournal'])->name('reputable-journals.store');
-    Route::post('/form-buku', [EjournalPortalController::class, 'storeBookSubmission'])->name('books.store');
-});
+// =========================================================================
+// [MODULE: EJOURNAL] — BEGIN
+// Seluruh route E-Journal (Public Portal & Backoffice) dipisahkan di
+// file routes/ejournal.php agar mudah dikembangkan secara independen.
+// =========================================================================
+require __DIR__ . '/ejournal.php';
+// =========================================================================
+// [MODULE: EJOURNAL] — END
+// =========================================================================
 
 // Submit Form Kemitraan (Pop-up Modal)
 Route::post('/partner-with-di/form-kemitraan', [PartnerDetailController::class, 'submitForm'])->name('partner.submit-form');

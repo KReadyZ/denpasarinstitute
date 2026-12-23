@@ -15,7 +15,9 @@ class AuthController extends Controller
         if (Auth::check()) {
             $role = Auth::user()->role;
             if ($role === 'finance') return redirect()->route('backoffice.cashflow.index');
+            // === [MODULE: EJOURNAL] — BEGIN ===
             if ($role === 'jurnal')  return redirect()->route('backoffice.ejournal.journals.index');
+            // === [MODULE: EJOURNAL] — END ===
             if ($role === 'admin')   return redirect()->route('backoffice.admission.index');
             return redirect()->route('backoffice.dashboard');
         }
@@ -56,9 +58,11 @@ class AuthController extends Controller
             if ($user->role === 'finance') {
                 return redirect()->route('backoffice.cashflow.index');
             }
+            // === [MODULE: EJOURNAL] — BEGIN ===
             if ($user->role === 'jurnal') {
                 return redirect()->route('backoffice.ejournal.journals.index');
             }
+            // === [MODULE: EJOURNAL] — END ===
             if ($user->role === 'admin') {
                 return redirect()->route('backoffice.admission.index');
             }

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Backoffice;
+namespace App\Http\Controllers\Ejournal;
 
 use App\Http\Controllers\Controller;
 use App\Models\Ejournal\EjournalCategory;
@@ -19,7 +19,7 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-class EjournalController extends Controller
+class BackofficeController extends Controller
 {
     private const PORTAL_LINK_URL_REGEX = '~^(https?://[^\s]+|/[a-zA-Z0-9_/-]*|#[a-zA-Z][a-zA-Z0-9_-]*)$~';
 

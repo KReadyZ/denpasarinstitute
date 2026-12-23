@@ -58,7 +58,7 @@ class EjournalSiteSetting extends Model
                 'hero_title' => 'E-Journal Denpasar Institute',
                 'hero_subtitle' => 'Portal Resmi Jurnal Ilmiah & Publikasi Akademik Denpasar Institute',
                 'hero_note' => 'Dikelola oleh akademisi, peneliti dan mahasiswa seluruh Indonesia.',
-                'email' => 'info@denpasarinstitute.id',
+                'email' => 'partners@denpasarinstitute.com',
                 'location' => 'Denpasar, Bali Indonesia',
                 'footer_description' => 'Portal Jurnal Ilmiah resmi dikelola oleh Lembaga Riset & Pengembangan SDM Denpasar Institute',
                 'footer_note' => 'Dikelola secara profesional untuk memajukan publikasi penelitian dan diseminasi ilmu pengetahuan.',

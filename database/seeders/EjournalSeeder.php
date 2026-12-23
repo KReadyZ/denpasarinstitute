@@ -5,7 +5,9 @@ namespace Database\Seeders;
 use App\Models\Ejournal\EjournalCategory;
 use App\Models\Ejournal\EjournalJournal;
 use App\Models\Ejournal\EjournalManagerApplication;
+use App\Models\Ejournal\EjournalPartner;
 use App\Models\Ejournal\EjournalPortalLink;
+use App\Models\Ejournal\EjournalProceeding;
 use App\Models\Ejournal\EjournalSiteSetting;
 use App\Models\Ejournal\EjournalTeamMember;
 use Illuminate\Database\Seeder;
@@ -23,7 +25,7 @@ class EjournalSeeder extends Seeder
                 'hero_title' => 'E-Journal Denpasar Institute',
                 'hero_subtitle' => 'Portal Resmi Jurnal Ilmiah & Publikasi Akademik Denpasar Institute',
                 'hero_note' => 'Dikelola oleh akademisi, peneliti dan mahasiswa seluruh Indonesia.',
-                'email' => 'info@denpasarinstitute.id',
+                'email' => 'partners@denpasarinstitute.com',
                 'location' => 'Denpasar, Bali Indonesia',
                 'footer_description' => 'Portal Jurnal Ilmiah resmi dikelola oleh Lembaga Riset & Pengembangan SDM Denpasar Institute',
                 'footer_note' => 'Dikelola secara profesional untuk memajukan publikasi penelitian dan diseminasi ilmu pengetahuan.',
@@ -122,27 +124,27 @@ class EjournalSeeder extends Seeder
                 'is_reputable' => false, 'sort_order' => 8, 'is_published' => true,
             ],
             [
-                'cat' => 'Interdisciplinary', 'code' => 'JIH', 'title' => 'Jurnal Ilmu Hukum dan Kebijakan',
-                'description' => 'Jurnal Ilmu Hukum dan Kebijakan merupakan wadah publikasi penelitian dan kajian ilmiah. Deskripsi contoh dapat diperbarui melalui backoffice.',
-                'issn' => '2999-0007', 'publisher' => 'Denpasar Institute', 'official_email' => 'jih@denpasarinstitute.com',
+                'cat' => 'Interdisciplinary', 'code' => 'JUNEK', 'title' => 'Jurnal Neraca Keadilan',
+                'description' => 'Jurnal Neraca Keadilan merupakan wadah publikasi penelitian dan kajian ilmiah. Deskripsi contoh dapat diperbarui melalui backoffice.',
+                'issn' => '2999-0007', 'publisher' => 'Denpasar Institute', 'official_email' => 'jnk@denpasarinstitute.com',
                 'indexing_links' => ['sinta' => 'https://sinta.kemdiktisaintek.go.id/', 'garuda' => 'https://garuda.kemdiktisaintek.go.id/publisher/view/1881'],
-                'journal_url' => 'https://ejournal.denpasarinstitute.com/', 'ojs_url' => 'https://ejournal.denpasarinstitute.com/',
+                'journal_url' => 'https://ejournal.denpasarinstitute.com/index.php/JNK', 'ojs_url' => 'https://ejournal.denpasarinstitute.com/index.php/JNK/issue/current',
                 'is_reputable' => false, 'sort_order' => 9, 'is_published' => true,
             ],
             [
-                'cat' => 'Interdisciplinary', 'code' => 'JMB', 'title' => 'Jurnal Manajemen dan Bisnis',
-                'description' => 'Jurnal Manajemen dan Bisnis merupakan wadah publikasi penelitian dan kajian ilmiah. Deskripsi contoh dapat diperbarui melalui backoffice.',
-                'issn' => '2999-0008', 'publisher' => 'Denpasar Institute', 'official_email' => 'jmb@denpasarinstitute.com',
+                'cat' => 'IT & Computer Science', 'code' => 'JSDKA', 'title' => 'Jurnal Sains Data dan Kecerdasan Artifisial',
+                'description' => 'Jurnal Sains Data dan Kecerdasan Artifisial merupakan wadah publikasi penelitian dan kajian ilmiah. Deskripsi contoh dapat diperbarui melalui backoffice.',
+                'issn' => '2999-0008', 'publisher' => 'Denpasar Institute', 'official_email' => 'jsdka@denpasarinstitute.com',
                 'indexing_links' => ['sinta' => 'https://sinta.kemdiktisaintek.go.id/', 'garuda' => 'https://garuda.kemdiktisaintek.go.id/publisher/view/1881'],
-                'journal_url' => 'https://ejournal.denpasarinstitute.com/', 'ojs_url' => 'https://ejournal.denpasarinstitute.com/',
+                'journal_url' => 'https://ejournal.denpasarinstitute.com/index.php/jsdka', 'ojs_url' => 'https://ejournal.denpasarinstitute.com/index.php/jsdka/issue/current',
                 'is_reputable' => false, 'sort_order' => 10, 'is_published' => true,
             ],
             [
-                'cat' => 'Interdisciplinary', 'code' => 'JSP', 'title' => 'Jurnal Sosial dan Politik',
-                'description' => 'Jurnal Sosial dan Politik merupakan wadah publikasi penelitian dan kajian ilmiah. Deskripsi contoh dapat diperbarui melalui backoffice.',
-                'issn' => '2999-0009', 'publisher' => 'Denpasar Institute', 'official_email' => 'jsp@denpasarinstitute.com',
+                'cat' => 'Interdisciplinary', 'code' => 'JCDDC', 'title' => 'Journal of Creative Design and Digital Communication',
+                'description' => 'Journal of Creative Design and Digital Communication merupakan wadah publikasi penelitian dan kajian ilmiah. Deskripsi contoh dapat diperbarui melalui backoffice.',
+                'issn' => '2999-0009', 'publisher' => 'Denpasar Institute', 'official_email' => 'jcddc@denpasarinstitute.com',
                 'indexing_links' => ['sinta' => 'https://sinta.kemdiktisaintek.go.id/', 'garuda' => 'https://garuda.kemdiktisaintek.go.id/publisher/view/1881'],
-                'journal_url' => 'https://ejournal.denpasarinstitute.com/', 'ojs_url' => 'https://ejournal.denpasarinstitute.com/',
+                'journal_url' => 'https://ejournal.denpasarinstitute.com/index.php/jcddc', 'ojs_url' => 'https://ejournal.denpasarinstitute.com/index.php/jcddc/issue/current',
                 'is_reputable' => false, 'sort_order' => 11, 'is_published' => true,
             ],
             [
@@ -220,12 +222,12 @@ class EjournalSeeder extends Seeder
 
         // 5. Portal Links
         $links = [
-            ['label' => 'Home', 'url' => '#beranda', 'placement' => 'header', 'sort_order' => 0],
+            ['label' => 'Beranda', 'url' => '#beranda', 'placement' => 'header', 'sort_order' => 0],
             ['label' => 'Jurnal', 'url' => '#jurnal', 'placement' => 'header', 'sort_order' => 1],
-            ['label' => 'Prosiding', 'url' => '#prosiding', 'placement' => 'header', 'sort_order' => 2],
-            ['label' => 'Book', 'url' => 'https://penerbityaguwipa.com/catalog', 'placement' => 'header', 'sort_order' => 3],
-            ['label' => 'Reputable Jurnal', 'url' => '#reputable-journal', 'placement' => 'header', 'sort_order' => 4],
-            ['label' => 'Jurnal Manajemen', 'url' => '#pengelola', 'placement' => 'header', 'sort_order' => 5],
+            ['label' => 'Prosiding', 'url' => '/ejournal/prosiding', 'placement' => 'header', 'sort_order' => 2],
+            ['label' => 'Book', 'url' => '/ejournal/book', 'placement' => 'header', 'sort_order' => 3],
+            ['label' => 'Reputable Journal', 'url' => '/ejournal/reputable-journals', 'placement' => 'header', 'sort_order' => 4],
+            ['label' => 'Manajemen', 'url' => '#pengelola', 'placement' => 'header', 'sort_order' => 5],
 
             ['label' => 'Denpasar Institute', 'url' => '/', 'placement' => 'footer_important', 'sort_order' => 0],
             ['label' => 'Daftar Jurnal', 'url' => '#jurnal', 'placement' => 'footer_important', 'sort_order' => 1],
@@ -248,7 +250,53 @@ class EjournalSeeder extends Seeder
             );
         }
 
-        // 6. Sample Manager Application
+        // 6. Proceedings (3 proceedings dari ejournal)
+        foreach ([
+            ['ICST', 'International Conference on Science and Technology', 'IT & Computer Science', '978-623-8011-01-4', 'Denpasar Institute', '2026', 'Denpasar, Bali', 'https://ejournal.denpasarinstitute.com/index.php/ICST', 'https://ejournal.denpasarinstitute.com/index.php/ICST/issue/current', ['garuda' => 'https://garuda.kemdiktisaintek.go.id/publisher/view/1881', 'others' => 'https://scholar.google.com/']],
+            ['ICTH', 'International Conference on Tourism and Hospitality', 'Tourism & Hospitality', '978-623-8011-02-1', 'Denpasar Institute', '2026', 'Denpasar, Bali', 'https://ejournal.denpasarinstitute.com/index.php/ICTH', 'https://ejournal.denpasarinstitute.com/index.php/ICTH/issue/current', ['garuda' => 'https://garuda.kemdiktisaintek.go.id/publisher/view/1881', 'sinta' => 'https://sinta.kemdiktisaintek.go.id/']],
+            ['SNRI', 'Seminar Nasional Riset & Inovasi Berkelanjutan', 'Interdisciplinary', '978-623-8011-03-8', 'Denpasar Institute', '2026', 'Online / Hybrid', 'https://ejournal.denpasarinstitute.com/index.php/SNRI', 'https://ejournal.denpasarinstitute.com/index.php/SNRI/issue/current', ['garuda' => 'https://garuda.kemdiktisaintek.go.id/publisher/view/1881']],
+        ] as $index => [$code, $title, $category, $isbnIssn, $organizer, $eventDate, $location, $detailUrl, $proceedingUrl, $indexingLinks]) {
+            EjournalProceeding::updateOrCreate(['code' => $code], [
+                'title' => $title,
+                'category_id' => $catMap[$category] ?? null,
+                'description' => $title . ' menghimpun makalah ilmiah hasil konferensi dan seminar akademik.',
+                'isbn_issn' => $isbnIssn,
+                'organizer' => $organizer,
+                'event_date' => $eventDate,
+                'location' => $location,
+                'publisher' => 'Denpasar Institute Press',
+                'indexing_links' => $indexingLinks,
+                'detail_url' => $detailUrl,
+                'proceeding_url' => $proceedingUrl,
+                'sort_order' => $index,
+                'is_published' => true,
+            ]);
+        }
+
+        // 7. Partners (12 partners dari ejournal)
+        foreach ([
+            ['The Hotel School', 'MITRA INDUSTRI', 1, 0],
+            ['Four Star by Trans Hotel', 'MITRA INDUSTRI', 1, 1],
+            ['Ausbildung', 'MITRA INDUSTRI', 1, 2],
+            ['Amnaya Resort Bali', 'MITRA INDUSTRI', 1, 3],
+            ['Marriott International', 'MITRA INDUSTRI', 1, 4],
+            ['Denpasar Institute Press', 'MITRA AKADEMIK', 1, 5],
+            ['GCOM Education', 'MITRA INTERNASIONAL', 2, 0],
+            ['Bursa SDM Indonesia', 'MITRA INTERNASIONAL', 2, 1],
+            ['Bali Language Art & Culture', 'MITRA INTERNASIONAL', 2, 2],
+            ['TAFE', 'MITRA INTERNASIONAL', 2, 3],
+            ['The Hotel School Sydney', 'MITRA INTERNASIONAL', 2, 4],
+            ['Ausbildung Jerman', 'MITRA INTERNASIONAL', 2, 5],
+        ] as [$name, $category, $rowNumber, $sortOrder]) {
+            EjournalPartner::updateOrCreate(['name' => $name], [
+                'category' => $category,
+                'row_number' => $rowNumber,
+                'sort_order' => $sortOrder,
+                'is_published' => true,
+            ]);
+        }
+
+        // 8. Sample Manager Application
         if (EjournalManagerApplication::count() === 0) {
             EjournalManagerApplication::create([
                 'full_name' => 'I Made Danuyasa',

@@ -1053,7 +1053,7 @@
 
 <div class="topbar">
   <div class="topbar-inner">
-    <span class="topbar-left">{{ \App\Models\SiteSetting::get('contact_address', 'Denpasar, Bali - Indonesia') }} &nbsp;|&nbsp; <a href="mailto:{{ \App\Models\SiteSetting::get('contact_email', 'partner@denpasarinstitute.com') }}">{{ \App\Models\SiteSetting::get('contact_email', 'partner@denpasarinstitute.com') }}</a></span>
+    <span class="topbar-left">{{ \App\Models\SiteSetting::get('contact_address', 'Denpasar, Bali - Indonesia') }} &nbsp;|&nbsp; <a href="mailto:{{ \App\Models\SiteSetting::get('contact_email', 'partners@denpasarinstitute.com') }}">{{ \App\Models\SiteSetting::get('contact_email', 'partners@denpasarinstitute.com') }}</a></span>
     <div class="topbar-right">
       <a href="{{ route('backoffice.login') }}" class="topbar-portal-link"><i class="fas fa-user-lock"></i> Portal Anggota</a>
       <div class="topbar-social">
@@ -1447,13 +1447,13 @@
     <div class="footer-col">
       <h4>Kontak</h4>
       <div class="footer-contact-item"><i class="fas fa-map-marker-alt"></i><span>{{ \App\Models\SiteSetting::get('contact_address', 'Denpasar, Bali - Indonesia') }}</span></div>
-      <div class="footer-contact-item"><i class="fas fa-envelope"></i><span>{{ \App\Models\SiteSetting::get('contact_email', 'partner@denpasarinstitute.com') }}</span></div>
+      <div class="footer-contact-item"><i class="fas fa-envelope"></i><span>{{ \App\Models\SiteSetting::get('contact_email', 'partners@denpasarinstitute.com') }}</span></div>
       <div class="footer-contact-item">
         <i class="fab fa-whatsapp"></i>
         <div style="display: flex; flex-direction: column; gap: 3px;">
           @php
-            $p1 = \App\Models\SiteSetting::get('contact_phone_1', '+62 821-4481-4593');
-            $p2 = \App\Models\SiteSetting::get('contact_phone_2', '+62 823-1866-6547');
+            $p1 = \App\Models\SiteSetting::get('contact_phone_1', '+62 823-2132-7880');
+            $p2 = \App\Models\SiteSetting::get('contact_phone_2', '+62 851-1311-9963');
             $p1Clean = preg_replace('/[^0-9]/', '', $p1);
             $p2Clean = preg_replace('/[^0-9]/', '', $p2);
           @endphp
@@ -1480,15 +1480,15 @@
 
 <div class="contact-widget" id="contactWidget">
   <div class="cw-menu" id="cwMenu">
-    <a href="https://wa.me/6282144814593" class="cw-item" target="_blank" rel="noopener noreferrer">
+    <a href="https://wa.me/6282321327880" class="cw-item" target="_blank" rel="noopener noreferrer">
       <span class="cw-item-icon cw-wa-color"><i class="fab fa-whatsapp"></i></span>
       <span class="cw-item-label">Admin Sekretariat</span>
     </a>
-    <a href="mailto:{{ \App\Models\SiteSetting::get('contact_email', 'partner@denpasarinstitute.com') }}" class="cw-item">
+    <a href="mailto:{{ \App\Models\SiteSetting::get('contact_email', 'partners@denpasarinstitute.com') }}" class="cw-item">
       <span class="cw-item-icon cw-email-color"><i class="fas fa-envelope"></i></span>
       <span class="cw-item-label">Email</span>
     </a>
-    <a href="https://wa.me/6281337644463" class="cw-item" target="_blank" rel="noopener noreferrer">
+    <a href="https://wa.me/6285113119963" class="cw-item" target="_blank" rel="noopener noreferrer">
       <span class="cw-item-icon cw-wa-color"><i class="fab fa-whatsapp"></i></span>
       <span class="cw-item-label">Lead Consultant</span>
     </a>

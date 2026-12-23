@@ -65,9 +65,9 @@
                                 Apabila Anda memiliki pertanyaan lebih lanjut, silakan hubungi tim kami:
                             </p>
                             <p style="margin: 0 0 24px; font-size: 13px; color: #64748b; line-height: 1.8;">
-                                • WhatsApp Admin 1: <a href="https://wa.me/6282144814593" style="color: #16a34a; text-decoration: none; font-weight: 600;">+62 821-4481-4593</a><br>
-                                • WhatsApp Layanan 2: <a href="https://wa.me/6282318666547" style="color: #16a34a; text-decoration: none; font-weight: 600;">+62 823-1866-6547</a><br>
-                                • Email: <a href="mailto:partner@denpasarinstitute.com" style="color: #CC0000; text-decoration: none;">partner@denpasarinstitute.com</a>
+                                • WhatsApp Admin 1: <a href="https://wa.me/6282321327880" style="color: #16a34a; text-decoration: none; font-weight: 600;">+62 823-2132-7880</a><br>
+                                • WhatsApp Layanan 2: <a href="https://wa.me/6285113119963" style="color: #16a34a; text-decoration: none; font-weight: 600;">+62 851-1311-9963</a><br>
+                                • Email: <a href="mailto:partners@denpasarinstitute.com" style="color: #CC0000; text-decoration: none;">partners@denpasarinstitute.com</a>
                             </p>
 
                             <p style="margin: 0; font-size: 14px; color: #334155;">

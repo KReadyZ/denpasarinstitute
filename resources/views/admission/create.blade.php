@@ -603,13 +603,13 @@
   $showQris = \App\Models\SiteSetting::get('admission_show_qris', '0') == '1';
   $showTunai = \App\Models\SiteSetting::get('admission_show_tunai', '0') == '1';
   $showDp = \App\Models\SiteSetting::get('admission_show_dp', '0') == '1';
-  $waAdmin = \App\Models\SiteSetting::get('admission_wa_admin', '0821-4481-4593');
+  $waAdmin = \App\Models\SiteSetting::get('admission_wa_admin', '0823-2132-7880');
   $waAdminClean = preg_replace('/[^0-9]/', '', (string)$waAdmin);
   $waAdminLink = str_starts_with($waAdminClean, '0') ? '62' . substr($waAdminClean, 1) : $waAdminClean;
-  $waService = \App\Models\SiteSetting::get('admission_wa_service', '0823-1866-6547');
+  $waService = \App\Models\SiteSetting::get('admission_wa_service', '0851-1311-9963');
   $waServiceClean = preg_replace('/[^0-9]/', '', (string)$waService);
   $waServiceLink = str_starts_with($waServiceClean, '0') ? '62' . substr($waServiceClean, 1) : $waServiceClean;
-  $admEmail = \App\Models\SiteSetting::get('admission_email', 'partner@denpasarinstitute.com');
+  $admEmail = \App\Models\SiteSetting::get('admission_email', 'partners@denpasarinstitute.com');
 @endphp
 
 <div class="admission-hero">

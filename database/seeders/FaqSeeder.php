@@ -28,7 +28,7 @@ class FaqSeeder extends Seeder
                 'category'      => 'Tentang Denpasar Institute',
                 'category_icon' => 'fas fa-building-columns',
                 'question'      => 'Di mana lokasi kantor dan bagaimana cara menghubungi Denpasar Institute?',
-                'answer'        => 'Kantor kami berlokasi di Denpasar, Bali, Indonesia. Anda dapat menghubungi kami melalui email resmi partner@denpasarinstitute.com atau WhatsApp Sekretariat di +62 821-4481-4593 / +62 823-1866-6547.',
+                'answer'        => 'Kantor kami berlokasi di Denpasar, Bali, Indonesia. Anda dapat menghubungi kami melalui email resmi partners@denpasarinstitute.com atau WhatsApp Sekretariat di +62 823-2132-7880 / +62 851-1311-9963.',
                 'order'         => 3,
             ],
             [

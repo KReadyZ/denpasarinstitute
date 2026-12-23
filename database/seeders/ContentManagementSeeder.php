@@ -55,11 +55,11 @@ class ContentManagementSeeder extends Seeder
         $settings = [
             // Contact & Footer
             ['key' => 'contact_address', 'value' => 'Denpasar, Bali - Indonesia', 'group' => 'contact', 'label' => 'Alamat Kantor'],
-            ['key' => 'contact_email', 'value' => 'partner@denpasarinstitute.com', 'group' => 'contact', 'label' => 'Email Utama'],
-            ['key' => 'contact_phone_1', 'value' => '+62 821-4481-4593', 'group' => 'contact', 'label' => 'WhatsApp Sekretariat 1'],
-            ['key' => 'contact_phone_2', 'value' => '+62 823-1866-6547', 'group' => 'contact', 'label' => 'WhatsApp Sekretariat 2'],
-            ['key' => 'contact_wa_lead_consultant', 'value' => '+62 813-3764-4463', 'group' => 'contact', 'label' => 'WhatsApp Lead Consultant'],
-            ['key' => 'contact_email_secretary', 'value' => 'partner@denpasarinstitute.com', 'group' => 'contact', 'label' => 'Email Sekretariat'],
+            ['key' => 'contact_email', 'value' => 'partners@denpasarinstitute.com', 'group' => 'contact', 'label' => 'Email Utama'],
+            ['key' => 'contact_phone_1', 'value' => '+62 823-2132-7880', 'group' => 'contact', 'label' => 'WhatsApp Sekretariat 1'],
+            ['key' => 'contact_phone_2', 'value' => '+62 851-1311-9963', 'group' => 'contact', 'label' => 'WhatsApp Sekretariat 2'],
+            ['key' => 'contact_wa_lead_consultant', 'value' => '+62 851-1311-9963', 'group' => 'contact', 'label' => 'WhatsApp Lead Consultant'],
+            ['key' => 'contact_email_secretary', 'value' => 'partners@denpasarinstitute.com', 'group' => 'contact', 'label' => 'Email Sekretariat'],
             ['key' => 'footer_copyright', 'value' => 'Denpasar Institute @2017. Hak cipta dilindungi undang-undang.', 'group' => 'footer', 'label' => 'Teks Hak Cipta Footer'],
 
             // Popup Banner Beranda
@@ -90,7 +90,7 @@ class ContentManagementSeeder extends Seeder
             ['key' => 'partner_hero_desc', 'value' => 'Partnership, Community & Global Engagement merupakan wadah pengembangan kerja sama dan kolaborasi Denpasar Institute dengan berbagai institusi pendidikan, pemerintah, dunia usaha, industri, dan komunitas di tingkat nasional maupun internasional. Melalui kemitraan strategis, kami mendorong pertukaran pengetahuan, pengembangan riset, inovasi, dan peningkatan kualitas sumber daya manusia.', 'group' => 'partner', 'label' => 'Deskripsi Hero Kemitraan'],
             ['key' => 'partner_cta_title', 'value' => 'Siap Berkolaborasi Bersama Denpasar Institute?', 'group' => 'partner', 'label' => 'Judul CTA Kemitraan'],
             ['key' => 'partner_cta_desc', 'value' => 'Diskusikan peluang kemitraan strategis, riset bersama, pelatihan institusi, maupun kolaborasi global bersama tim kami.', 'group' => 'partner', 'label' => 'Deskripsi CTA Kemitraan'],
-            ['key' => 'partner_cta_wa_phone', 'value' => '6282144814593', 'group' => 'partner', 'label' => 'Nomor WhatsApp Hotline Kemitraan (Format: 62...)'],
+            ['key' => 'partner_cta_wa_phone', 'value' => '6282321327880', 'group' => 'partner', 'label' => 'Nomor WhatsApp Hotline Kemitraan (Format: 62...)'],
         ];
 
         foreach ($settings as $s) {
@@ -121,7 +121,7 @@ class ContentManagementSeeder extends Seeder
                 'icon' => 'fa-industry',
                 'description' => 'Membangun kerja sama strategis dengan dunia usaha, industri, pemerintah, dan institusi pendidikan untuk mendukung pengembangan program, peningkatan kompetensi, dan peluang kolaborasi.',
                 'image' => 'image/partners/kemitraan-industri.png',
-                'link_url' => 'https://wa.me/6282144814593?text=Halo%20Denpasar%20Institute,%20saya%20tertarik%20mengenai%20Kemitraan%20Industri.',
+                'link_url' => 'https://wa.me/6282321327880?text=Halo%20Denpasar%20Institute,%20saya%20tertarik%20mengenai%20Kemitraan%20Industri.',
                 'link_text' => 'Learn more',
                 'order' => 2,
                 'is_active' => true,

@@ -47,7 +47,7 @@
               ],
               [
                 'q' => 'Di mana lokasi kantor dan bagaimana cara menghubungi Denpasar Institute?',
-                'a' => 'Kantor kami berlokasi di Denpasar, Bali, Indonesia. Anda dapat menghubungi kami melalui email resmi partner@denpasarinstitute.com atau WhatsApp Sekretariat di +62 821-4481-4593 / +62 823-1866-6547.'
+                'a' => 'Kantor kami berlokasi di Denpasar, Bali, Indonesia. Anda dapat menghubungi kami melalui email resmi partners@denpasarinstitute.com atau WhatsApp Sekretariat di +62 823-2132-7880 / +62 851-1311-9963.'
               ],
             ],
           ],
@@ -121,7 +121,7 @@
         <p>Tim Sekretariat Denpasar Institute siap membantu Anda mendapatkan informasi lengkap terkait program dan kerja sama.</p>
       </div>
       <div class="faq-cta-actions">
-        <a href="https://wa.me/6282144814593" target="_blank" rel="noopener noreferrer" class="faq-btn-wa">
+        <a href="https://wa.me/6282321327880" target="_blank" rel="noopener noreferrer" class="faq-btn-wa">
           <i class="fab fa-whatsapp"></i> Chat WhatsApp
         </a>
         <a href="{{ route('admission.create') }}" class="faq-btn-primary">

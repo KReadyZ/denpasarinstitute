@@ -254,12 +254,12 @@
       <div class="modal-tentang-contact-bar">
         <div class="modal-tentang-contact-item">
           <i class="fas fa-envelope text-danger"></i>
-          <span><strong>Email:</strong> <a href="mailto:partner@denpasarinstitute.com">partner@denpasarinstitute.com</a></span>
+          <span><strong>Email:</strong> <a href="mailto:partners@denpasarinstitute.com">partners@denpasarinstitute.com</a></span>
         </div>
         <div class="modal-tentang-contact-divider">&bull;</div>
         <div class="modal-tentang-contact-item">
           <i class="fab fa-whatsapp text-success"></i>
-          <span><strong>WhatsApp:</strong> <a href="https://wa.me/6287865309966" target="_blank" rel="noopener">0878-6530-9966</a> / <a href="https://wa.me/6281337644463" target="_blank" rel="noopener">0813-3764-4463</a></span>
+          <span><strong>WhatsApp:</strong> <a href="https://wa.me/6282321327880" target="_blank" rel="noopener">0823-2132-7880</a> / <a href="https://wa.me/6285113119963" target="_blank" rel="noopener">0851-1311-9963</a></span>
         </div>
         <div class="modal-tentang-contact-divider">&bull;</div>
         <div class="modal-tentang-contact-item">

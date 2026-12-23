@@ -59,9 +59,9 @@
                     </svg> {{ $settings->location }}</span><span class="top-email"><svg class="icon">
                         <use href="#i-mail" />
                     </svg> {{ $settings->email }}</span></div>
-            <div class="flex items-center gap-5"><a href="{{ route('home') }}" style="font-weight:600;">&larr; Website DI</a><a href="{{ $settings->member_url ?: route('backoffice.login') }}"><svg class="icon">
+            <div class="flex items-center gap-5"><a href="{{ $settings->member_url ?: route('backoffice.login') }}"><svg class="icon">
                         <use href="#i-user" />
-                    </svg> Portal Anggota</a>
+                    </svg> Portal Anggota</a><span><a href="{{ route('home') }}" style="font-weight:600;">&larr; Website DI</a></span>
                 <div class="social-links">@foreach ($links->get('social', collect()) as $link)<a href="{{ $link->url }}"
                 target="_blank" rel="noopener noreferrer">{{ $link->label }}</a> @endforeach</div>
             </div>
@@ -723,9 +723,10 @@
                             @endif
 
                             <div class="book-detail-actions">
-                                @php($orderSubject = rawurlencode('Pemesanan Buku: ' . ($book['title'] ?? '')))
-                                @php($orderBody = rawurlencode("Halo {$settings->site_name},\n\nSaya tertarik untuk memesan buku:\nJudul: " . ($book['title'] ?? '') . "\nHarga: " . ($book['price_formatted'] ?? '') . "\n\nMohon informasi ketersediaan dan cara pemesanannya. Terima kasih."))
-                                <a href="mailto:{{ $settings->email }}?subject={{ $orderSubject }}&body={{ $orderBody }}" class="button button-red">Pesan / Hubungi Kami</a>
+                                @php($waPrice = !empty($book['discount_price_formatted']) ? $book['discount_price_formatted'] : ($book['price_formatted'] ?? 'Hubungi Kami'))
+                                @php($waMessage = rawurlencode("Halo {$settings->site_name}, saya ingin memesan buku:\n\nJudul: " . ($book['title'] ?? '') . "\nHarga: {$waPrice}\n\nMohon informasi ketersediaan dan cara pemesanannya. Terima kasih."))
+                                <a href="https://wa.me/6282321327880?text={{ $waMessage }}" target="_blank" rel="noopener noreferrer" class="button" style="background:#16a34a;color:#fff;border-color:#16a34a;">Pesan via WA 1 (+62 823-2132-7880)</a>
+                                <a href="https://wa.me/6285113119963?text={{ $waMessage }}" target="_blank" rel="noopener noreferrer" class="button" style="background:#059669;color:#fff;border-color:#059669;">Pesan via WA 2 (+62 851-1311-9963)</a>
                                 <a href="{{ route('ejournal.books.index') }}" class="button button-outline">← Kembali ke Katalog Buku</a>
                             </div>
                         </div>

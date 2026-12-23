@@ -1025,8 +1025,11 @@
                         Mengalami kendala saat mengisi data diri atau unggah berkas? Tim kami siap membantu Anda melalui layanan WhatsApp:
                     </p>
                     <div style="display:flex; flex-direction:column; gap:8px;">
-                        <a href="https://wa.me/6282144814593?text=Halo%20Admin%20Denpasar%20Institute,%20saya%20butuh%20bantuan%20terkait%20pendaftaran." target="_blank" rel="noopener noreferrer" class="btn-sidebar-wa">
-                            <i class="fab fa-whatsapp"></i> Admin (0821-4481-4593)
+                        <a href="https://wa.me/6282321327880?text=Halo%20Admin%20Denpasar%20Institute,%20saya%20butuh%20bantuan%20terkait%20pendaftaran." target="_blank" rel="noopener noreferrer" class="btn-sidebar-wa">
+                            <i class="fab fa-whatsapp"></i> Admin 1 (0823-2132-7880)
+                        </a>
+                        <a href="https://wa.me/6285113119963?text=Halo%20Admin%20Denpasar%20Institute,%20saya%20butuh%20bantuan%20terkait%20pendaftaran." target="_blank" rel="noopener noreferrer" class="btn-sidebar-wa" style="background:#059669;">
+                            <i class="fab fa-whatsapp"></i> Admin 2 (0851-1311-9963)
                         </a>
                     </div>
                 </div>

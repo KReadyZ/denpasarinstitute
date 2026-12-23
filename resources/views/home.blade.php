@@ -1894,11 +1894,11 @@
           <i class="fab fa-whatsapp" style="color:#25d366;font-size:1.1rem;margin-top:2px;"></i>
           <div style="display:flex;flex-direction:column;gap:3px;">
             @php
-              $cPhone1 = \App\Models\SiteSetting::get('contact_phone_1', '+62 821-4481-4593');
-              $cPhone2 = \App\Models\SiteSetting::get('contact_phone_2', '+62 823-1866-6547');
+              $cPhone1 = \App\Models\SiteSetting::get('contact_phone_1', '+62 823-2132-7880');
+              $cPhone2 = \App\Models\SiteSetting::get('contact_phone_2', '+62 851-1311-9963');
               $cPhone1Clean = preg_replace('/[^0-9]/', '', $cPhone1);
               $cPhone2Clean = preg_replace('/[^0-9]/', '', $cPhone2);
-              $cEmail = \App\Models\SiteSetting::get('contact_email', 'partner@denpasarinstitute.com');
+              $cEmail = \App\Models\SiteSetting::get('contact_email', 'partners@denpasarinstitute.com');
             @endphp
             <a href="https://wa.me/{{ $cPhone1Clean }}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;white-space:nowrap;">{{ $cPhone1 }}</a>
             @if(!empty($cPhone2))
@@ -2207,7 +2207,7 @@
     var m = document.getElementById('message').value || '';
     if (!n || !e || !i || !s || !m) { alert('Harap isi semua kolom yang wajib diisi!'); return; }
     var msg = 'Pesan Baru dari Denpasar Institute Website\n\nNama: ' + n + '\nEmail: ' + e + '\nInstitusi: ' + i + '\nSubjek: ' + s + '\n\nPesan:\n' + m;
-    window.open('https://wa.me/6282144814593?text=' + encodeURIComponent(msg), '_blank');
+    window.open('https://wa.me/6282321327880?text=' + encodeURIComponent(msg), '_blank');
   }
   window.sendWA = sendWA;
 </script>

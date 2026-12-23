@@ -200,20 +200,20 @@
           <div class="cc-item" style="align-items: flex-start;">
             <i class="fab fa-whatsapp" style="margin-top: 3px;"></i>
             <div style="display: flex; flex-direction: column; gap: 3px;">
-              <span style="white-space: nowrap;">+62 821-4481-4593</span>
-              <span style="white-space: nowrap;">+62 823-1866-6547</span>
+              <span style="white-space: nowrap;">+62 823-2132-7880</span>
+              <span style="white-space: nowrap;">+62 851-1311-9963</span>
             </div>
           </div>
-          <div class="cc-item"><i class="fas fa-envelope"></i><span>{{ \App\Models\SiteSetting::get('contact_email', 'partner@denpasarinstitute.com') }}</span></div>
+          <div class="cc-item"><i class="fas fa-envelope"></i><span>{{ \App\Models\SiteSetting::get('contact_email', 'partners@denpasarinstitute.com') }}</span></div>
           <div class="cc-item"><i class="fas fa-map-marker-alt"></i><span>Denpasar, Bali — Indonesia</span></div>
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 8px;">
-          <a href="https://wa.me/6282144814593" target="_blank" rel="noopener noreferrer" class="btn-wa-card">
-            <i class="fab fa-whatsapp"></i> WhatsApp Admin 1 (0821-4481-4593)
+          <a href="https://wa.me/6282321327880" target="_blank" rel="noopener noreferrer" class="btn-wa-card">
+            <i class="fab fa-whatsapp"></i> WhatsApp Admin 1 (0823-2132-7880)
           </a>
-          <a href="https://wa.me/6282318666547" target="_blank" rel="noopener noreferrer" class="btn-wa-card" style="background:#059669;">
-            <i class="fab fa-whatsapp"></i> WhatsApp Admin 2 (0823-1866-6547)
+          <a href="https://wa.me/6285113119963" target="_blank" rel="noopener noreferrer" class="btn-wa-card" style="background:#059669;">
+            <i class="fab fa-whatsapp"></i> WhatsApp Admin 2 (0851-1311-9963)
           </a>
         </div>
       </div>

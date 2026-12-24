@@ -102,13 +102,23 @@ class AdmissionController extends Controller
         // Set default status
         $validated['status'] = 'pending';
 
-        // Sanitasi nominal pembayaran
-        if ($request->filled('nominal_pembayaran')) {
-            $nomStr = preg_replace('/[^0-9]/', '', (string)$request->nominal_pembayaran);
-            $validated['nominal_pembayaran'] = $nomStr ? (float)$nomStr : 250000.00;
-        } else {
-            $validated['nominal_pembayaran'] = 250000.00;
+        // Ambil nominal biaya pendaftaran resmi dari pengaturan Backoffice (terkunci di sisi server)
+        $defaultFeeStr = preg_replace('/[^0-9]/', '', (string) \App\Models\SiteSetting::get('admission_default_fee', '250000'));
+        $discountFeeStr = preg_replace('/[^0-9]/', '', (string) \App\Models\SiteSetting::get('admission_discount_fee', ''));
+        $discountLabel = trim((string) \App\Models\SiteSetting::get('admission_discount_label', ''));
+        $defaultFee = $defaultFeeStr !== '' ? (float) $defaultFeeStr : 250000.00;
+        $discountFee = $discountFeeStr !== '' ? (float) $discountFeeStr : 0.0;
+        if ($discountFee <= 0 && $defaultFee > 0 && $discountLabel !== '') {
+            if (preg_match('/(\d+(?:[.,]\d+)?)\s*%?/', $discountLabel, $mPct)) {
+                $parsedPct = (float) str_replace(',', '.', $mPct[1]);
+                if ($parsedPct > 0 && $parsedPct < 100) {
+                    $discountFee = round($defaultFee * (100 - $parsedPct) / 100);
+                }
+            }
         }
+        $validated['nominal_pembayaran'] = ($discountFee > 0 && ($defaultFee <= 0 || $discountFee < $defaultFee))
+            ? $discountFee
+            : $defaultFee;
         $validated['metode_pembayaran'] = $request->metode_pembayaran ?: 'Transfer Bank BNI';
         $validated['status_pembayaran'] = str_contains($validated['metode_pembayaran'], 'DP') ? 'dp' : 'lunas';
 

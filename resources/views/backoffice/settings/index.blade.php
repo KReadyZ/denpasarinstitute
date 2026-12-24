@@ -335,10 +335,20 @@
                                 <small class="text-muted">Teks petunjuk yang berada di dalam kotak biru sebelum data pribadi.</small>
                             </div>
 
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <label class="form-label font-weight-bold">Biaya Pendaftaran Standar (Rp)</label>
-                                <input type="text" name="admission_default_fee" class="form-control" value="{{ $settings['admission_default_fee'] ?? '250.000' }}">
-                                <small class="text-muted">Nominal default biaya pendaftaran peserta baru (contoh: 250.000).</small>
+                                <input type="text" name="admission_default_fee" id="set_adm_default_fee" class="form-control" value="{{ $settings['admission_default_fee'] ?? '250.000' }}">
+                                <small class="text-muted">Nominal standar biaya pendaftaran (contoh: 250.000).</small>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label font-weight-bold">Harga Setelah Diskon (Rp, Opsional)</label>
+                                <input type="text" name="admission_discount_fee" id="set_adm_discount_fee" class="form-control" value="{{ $settings['admission_discount_fee'] ?? '' }}" placeholder="Contoh: 175.000">
+                                <small class="text-muted">Boleh dikosongkan jika sudah mengisi persentase diskon di sebelah kanan.</small>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label font-weight-bold">Diskon (%) / Label Diskon</label>
+                                <input type="text" name="admission_discount_label" id="set_adm_discount_label" class="form-control" value="{{ $settings['admission_discount_label'] ?? '' }}" placeholder="Contoh: 30% atau Promo 25%">
+                                <small class="text-muted">Cukup ketik persentase (misal: <code>30%</code>) — harga setelah diskon otomatis terhitung di halaman depan.</small>
                             </div>
                         </div>
                     </div>

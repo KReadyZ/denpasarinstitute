@@ -580,6 +580,34 @@
   $admSubtitle = \App\Models\SiteSetting::get('admission_form_subtitle', 'Daftar sebagai peserta program Denpasar Institute');
   $admNotice = \App\Models\SiteSetting::get('admission_form_notice', '<strong>Petunjuk:</strong> Silakan isi semua kolom yang bertanda <span style="color: #CC0000;">*</span> (wajib diisi). Data Anda akan kami verifikasi sebelum konfirmasi pendaftaran.');
   $admDefaultFee = \App\Models\SiteSetting::get('admission_default_fee', '250.000');
+  $admDiscountFee = trim((string) \App\Models\SiteSetting::get('admission_discount_fee', ''));
+  $admDiscountLabel = trim((string) \App\Models\SiteSetting::get('admission_discount_label', ''));
+  $admDefaultNum = (int) preg_replace('/[^0-9]/', '', (string) $admDefaultFee);
+  $admDiscountNum = (int) preg_replace('/[^0-9]/', '', $admDiscountFee);
+
+  // Jika harga diskon kosong tapi kolom persen/label diisi persentase (misal: "30%" atau "30"), hitung otomatis
+  $admLabelPct = 0;
+  if ($admDiscountNum <= 0 && $admDefaultNum > 0 && $admDiscountLabel !== '') {
+      if (preg_match('/(\d+(?:[.,]\d+)?)\s*%?/', $admDiscountLabel, $mPct)) {
+          $parsedPct = (float) str_replace(',', '.', $mPct[1]);
+          if ($parsedPct > 0 && $parsedPct < 100) {
+              $admLabelPct = $parsedPct;
+              $admDiscountNum = (int) round($admDefaultNum * (100 - $parsedPct) / 100);
+          }
+      }
+  }
+
+  $admHasDiscount = $admDiscountNum > 0 && ($admDefaultNum <= 0 || $admDiscountNum < $admDefaultNum);
+  $admDisplayDefault = $admDefaultNum > 0 ? number_format($admDefaultNum, 0, ',', '.') : $admDefaultFee;
+  $admEffectiveFee = $admHasDiscount ? number_format($admDiscountNum, 0, ',', '.') : $admDisplayDefault;
+  $admDiscountPercent = ($admHasDiscount && $admDefaultNum > 0) ? (int) round((($admDefaultNum - $admDiscountNum) / $admDefaultNum) * 100) : 0;
+  if ($admDiscountLabel !== '' && ! preg_match('/^\d+(?:[.,]\d+)?\s*%?$/', $admDiscountLabel)) {
+      $admBadgeText = $admDiscountLabel;
+  } elseif ($admDiscountPercent > 0) {
+      $admBadgeText = 'DISKON ' . $admDiscountPercent . '%';
+  } else {
+      $admBadgeText = 'PROMO DISKON';
+  }
   $rekBca = \App\Models\SiteSetting::get('bank_bca_rek', '7720918899');
   $holderBca = \App\Models\SiteSetting::get('bank_bca_holder', 'Denpasar Institute');
   $rekBni = \App\Models\SiteSetting::get('bank_bni_rek', '0819192837');
@@ -789,17 +817,35 @@
           <div class="form-group @error('nominal_pembayaran') error @enderror">
             <label id="nominal_label">Nominal yang Ditransfer (Rp)</label>
             <input
-              type="text"
+              type="hidden"
               name="nominal_pembayaran"
               id="nominal_pembayaran"
-              value="{{ old('nominal_pembayaran', $admDefaultFee) }}"
-              placeholder="Contoh: {{ $admDefaultFee }}"
-              oninput="let v = this.value.replace(/[^0-9]/g, ''); if(v) this.value = new Intl.NumberFormat('id-ID').format(v);"
+              value="{{ $admEffectiveFee }}"
             >
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:11px 14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;cursor:not-allowed;user-select:none;">
+              <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;">
+                @if($admHasDiscount)
+                  <span style="text-decoration:line-through;text-decoration-thickness:2.5px;text-decoration-color:#475569;color:#94a3b8;font-size:0.95rem;font-weight:600;">Rp {{ $admDisplayDefault }}</span>
+                  <strong style="color:#c41230;font-size:1.15rem;font-weight:800;">Rp {{ $admEffectiveFee }}</strong>
+                  <span style="background:#fee2e2;color:#b91c1c;font-size:0.72rem;font-weight:700;padding:3px 9px;border-radius:999px;letter-spacing:0.02em;">{{ $admBadgeText }}</span>
+                @else
+                  <strong style="color:#0f172a;font-size:1.05rem;font-weight:700;">Rp {{ $admEffectiveFee }}</strong>
+                @endif
+              </div>
+              <span style="font-size:0.75rem;color:#64748b;display:inline-flex;align-items:center;gap:4px;">
+                <i class="fas fa-lock"></i> Terkunci
+              </span>
+            </div>
             @error('nominal_pembayaran')
               <div class="error-message"><i class="fas fa-times-circle"></i> {{ $message }}</div>
             @enderror
-            <small id="nominal_subtext">Ketik nominal pembayaran yang telah ditransfer (contoh: {{ $admDefaultFee }})</small>
+            <small id="nominal_subtext">
+              @if($admHasDiscount)
+                Harga spesial diskon aktif — nominal biaya pendaftaran ditetapkan otomatis oleh Denpasar Institute.
+              @else
+                Nominal biaya pendaftaran ditetapkan otomatis oleh sistem Denpasar Institute.
+              @endif
+            </small>
           </div>
 
           <div class="form-group @error('metode_pembayaran') error @enderror">
@@ -1222,7 +1268,7 @@
         $('#nominal_subtext').html('<span style="color:#b45309; font-weight:600;"><i class="fas fa-info-circle me-1"></i> Opsi DP aktif:</span> Silakan tentukan nominal uang muka yang Anda transfer.');
       } else {
         $('#nominal_label').text('Nominal yang Ditransfer (Rp)');
-        $('#nominal_subtext').text('Ketik nominal pembayaran yang telah ditransfer (contoh: 250.000)');
+        $('#nominal_subtext').text(@json($admHasDiscount ? 'Harga spesial diskon aktif — nominal biaya pendaftaran ditetapkan otomatis oleh Denpasar Institute.' : 'Nominal biaya pendaftaran ditetapkan otomatis oleh sistem Denpasar Institute.'));
       }
 
       // Tampilkan tujuan transfer berdasarkan metode

@@ -2,11 +2,13 @@
 
 namespace Tests\Feature\Ejournal;
 
+use App\Models\Ejournal\EjournalBook;
 use App\Models\Ejournal\EjournalCategory;
 use App\Models\Ejournal\EjournalJournal;
 use App\Models\Ejournal\EjournalManagerApplication;
 use App\Models\Ejournal\EjournalProceeding;
 use App\Models\Ejournal\EjournalSiteSetting;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
@@ -69,6 +71,17 @@ class EjournalPortalTest extends TestCase
             'sort_order' => 0,
         ]);
 
+        EjournalBook::create([
+            'title' => 'Buku Uji Portal',
+            'slug' => 'buku-uji-portal',
+            'category' => 'Buku Teks',
+            'price' => 95000,
+            'price_formatted' => 'Rp 95.000',
+            'specs' => ['Penerbit' => 'Denpasar Institute'],
+            'synopsis' => ['Sinopsis uji.'],
+            'is_published' => true,
+        ]);
+
         $this->get(route('ejournal.home'))
             ->assertOk()
             ->assertSee('JASINTEK');
@@ -82,10 +95,17 @@ class EjournalPortalTest extends TestCase
             ->assertSee('JISTI');
 
         $this->get(route('ejournal.books.index'))
-            ->assertOk();
+            ->assertOk()
+            ->assertSee('Buku Uji Portal')
+            ->assertSee('ejournal-assets/books.css', false);
+
+        $this->get(route('ejournal.books.show', 'buku-uji-portal'))
+            ->assertOk()
+            ->assertSee('Buku Uji Portal')
+            ->assertSee('ejournal-assets/books.css', false);
     }
 
-    public function test_public_can_submit_manager_application_and_reputable_journal(): void
+    public function test_public_can_submit_manager_application_reputable_journal_and_book(): void
     {
         $this->post(route('ejournal.manager-applications.store'), [
             'full_name' => 'Dr. Test Reviewer',
@@ -109,5 +129,28 @@ class EjournalPortalTest extends TestCase
             'is_reputable' => 1,
             'is_published' => 0,
         ]);
+
+        $this->post(route('ejournal.books.store'), [
+            'title' => 'Buku Pengajuan Publik',
+            'category' => 'Buku Monograf',
+            'authors' => 'Penulis Uji',
+            'description' => 'Deskripsi buku pengajuan publik.',
+            'price' => '80000',
+            'seller_name' => 'Penjual Publik',
+            'seller_wa' => '081234567891',
+            'seller_ktp' => '5171020202020002',
+            'seller_bank_account' => '9876543210',
+            'cover_front' => UploadedFile::fake()->image('front.jpg'),
+        ])->assertRedirect(route('ejournal.books.index'));
+
+        $submitted = EjournalBook::where('slug', 'buku-pengajuan-publik')->firstOrFail();
+        $this->assertFalse($submitted->is_published);
+        Storage::disk('public')->assertExists($submitted->cover_path);
+        $raw = DB::table('ejournal_books')->where('id', $submitted->id)->first();
+        $this->assertNotSame('5171020202020002', $raw->seller_ktp);
+        $this->assertSame('5171020202020002', $submitted->seller_ktp);
+
+        // Draft books must not be accessible on public detail route
+        $this->get(route('ejournal.books.show', $submitted->slug))->assertNotFound();
     }
 }

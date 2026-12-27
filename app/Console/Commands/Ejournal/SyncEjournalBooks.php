@@ -2,39 +2,50 @@
 
 namespace App\Console\Commands\Ejournal;
 
+use App\Models\Ejournal\EjournalBook;
+use App\Services\Ejournal\BookCatalogService;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Http;
 
 class SyncEjournalBooks extends Command
 {
     protected $signature = 'ejournal:sync-books';
 
-    protected $description = 'Tarik ulang seluruh katalog buku dan harga dari Penerbit Yaguwipa ke database/data/ejournal_books.json';
+    protected $description = 'Sinkronkan katalog buku dan harga dari Penerbit Yaguwipa ke tabel ejournal_books tanpa menimpa data internal';
 
-    public function handle(): int
+    public function handle(BookCatalogService $catalog): int
     {
         $this->info('Menarik katalog buku dari https://penerbityaguwipa.com/catalog ...');
 
-        $books = [];
+        $scraped = [];
         $seen = [];
         $maxPage = 1;
 
-        $ctx = stream_context_create([
-            'http' => [
-                'timeout' => 20,
-                'header' => "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36\r\n",
-            ],
-        ]);
-
         for ($page = 1; $page <= $maxPage; $page++) {
             $url = "https://penerbityaguwipa.com/catalog?page={$page}";
-            $html = @file_get_contents($url, false, $ctx);
-            if (! $html) {
-                $this->warn("Gagal mengambil halaman {$page}.");
+            $response = Http::timeout(20)
+                ->withHeaders([
+                    'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+                ])
+                ->get($url);
+
+            if (! $response->successful()) {
+                $this->warn("Gagal mengambil halaman {$page} (HTTP {$response->status()}).");
                 break;
             }
 
+            $html = $response->body();
+            if ($html === '') {
+                $this->warn("Respons kosong pada halaman {$page}.");
+                break;
+            }
+
+            $previousLibxml = libxml_use_internal_errors(true);
             $dom = new \DOMDocument();
-            @$dom->loadHTML('<?xml encoding="utf-8" ?>' . $html);
+            $dom->loadHTML('<?xml encoding="utf-8" ?>' . $html);
+            libxml_clear_errors();
+            libxml_use_internal_errors($previousLibxml);
+
             $xp = new \DOMXPath($dom);
 
             foreach ($xp->query('//a[contains(@href, "page=")]') as $a) {
@@ -56,34 +67,32 @@ class SyncEjournalBooks extends Command
                 }
                 $seen[$href] = true;
 
+                $slug = mb_substr(basename((string) (parse_url($href, PHP_URL_PATH) ?? '')), 0, 255);
+                if ($slug === '') {
+                    continue;
+                }
+
                 $h2 = $xp->query('.//h2[contains(@class, "h2catalog")]', $a)->item(0);
                 $priceNode = $xp->query('.//span[contains(@class, "pricecatalog")]', $a)->item(0);
                 $imgNode = $xp->query('.//img', $a)->item(0);
 
-                $title = $h2 ? trim(preg_replace('/\s+/', ' ', $h2->textContent)) : '';
-                $priceRaw = $priceNode ? trim(preg_replace('/\s+/', ' ', $priceNode->textContent)) : '';
+                $title = $h2 ? trim((string) preg_replace('/\s+/', ' ', $h2->textContent)) : '';
+                $priceRaw = $priceNode ? trim((string) preg_replace('/\s+/', ' ', $priceNode->textContent)) : '';
                 $cover = $imgNode ? trim($imgNode->getAttribute('src')) : '';
 
-                $priceNumeric = 0;
-                if ($priceRaw !== '') {
-                    $clean = preg_replace('/,\s*(00|-)$/', '', $priceRaw);
-                    $digits = preg_replace('/\D+/', '', $clean);
-                    if ($digits !== '') {
-                        $priceNumeric = (int) $digits;
-                    }
+                if ($title === '') {
+                    continue;
                 }
 
-                $priceFormatted = $priceNumeric > 0
-                    ? 'Rp ' . number_format($priceNumeric, 0, ',', '.')
-                    : ($priceRaw ?: 'Hubungi Penerbit');
+                [$priceNumeric, $priceFormatted] = $catalog->parsePrice($priceRaw);
 
-                $books[] = [
+                $scraped[] = [
+                    'slug' => $slug,
                     'title' => $title,
-                    'slug' => basename((string) (parse_url($href, PHP_URL_PATH) ?? '')),
                     'price' => $priceNumeric,
                     'price_formatted' => $priceFormatted,
-                    'price_raw' => $priceRaw,
-                    'cover_url' => $cover,
+                    'price_raw' => $priceRaw !== '' ? $priceRaw : null,
+                    'cover_url' => $cover !== '' ? $cover : null,
                     'detail_url' => $href,
                 ];
                 $pageCount++;
@@ -92,24 +101,54 @@ class SyncEjournalBooks extends Command
             $this->line("Halaman {$page}/{$maxPage}: {$pageCount} buku");
         }
 
-        if ($books === []) {
+        if ($scraped === []) {
             $this->error('Tidak ada buku yang berhasil ditarik.');
             return self::FAILURE;
         }
 
-        $outPath = database_path('data/ejournal_books.json');
-        if (! is_dir(dirname($outPath))) {
-            mkdir(dirname($outPath), 0755, true);
+        $created = 0;
+        $updated = 0;
+
+        foreach (array_reverse($scraped) as $item) {
+            $existing = EjournalBook::where('slug', $item['slug'])->first();
+
+            if ($existing !== null) {
+                $updates = [
+                    'title' => $item['title'],
+                    'price' => $item['price'],
+                    'price_formatted' => $item['price_formatted'],
+                    'price_raw' => $item['price_raw'],
+                    'detail_url' => $item['detail_url'],
+                ];
+
+                // Keep locally uploaded cover intact if admin/submitter uploaded one.
+                if (! $existing->cover_path && $item['cover_url'] !== null) {
+                    $updates['cover_url'] = $item['cover_url'];
+                }
+
+                $existing->update($updates);
+                $updated++;
+            } else {
+                EjournalBook::create([
+                    'slug' => $item['slug'],
+                    'title' => $item['title'],
+                    'category' => 'Buku Ilmiah',
+                    'price' => $item['price'],
+                    'price_formatted' => $item['price_formatted'],
+                    'price_raw' => $item['price_raw'],
+                    'cover_url' => $item['cover_url'],
+                    'detail_url' => $item['detail_url'],
+                    'specs' => [],
+                    'synopsis' => [],
+                    'is_published' => true,
+                    'sort_order' => 0,
+                ]);
+                $created++;
+            }
         }
 
-        file_put_contents($outPath, json_encode([
-            'source' => 'https://penerbityaguwipa.com/catalog',
-            'synced_at' => now()->toIso8601String(),
-            'total' => count($books),
-            'books' => $books,
-        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        $this->info("Sinkronisasi selesai: {$created} buku baru ditambahkan, {$updated} buku diperbarui (data internal & status tayang tetap terjaga).");
 
-        $this->info('Berhasil menyimpan ' . count($books) . ' buku ke database/data/ejournal_books.json');
         return self::SUCCESS;
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Ejournal;
 
+use App\Models\Ejournal\EjournalBook;
 use App\Models\Ejournal\EjournalCategory;
 use App\Models\Ejournal\EjournalJournal;
 use App\Models\Ejournal\EjournalManagerApplication;
@@ -15,6 +16,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -203,6 +205,40 @@ class EjournalBackofficeTest extends TestCase
             $table->boolean('journal_shuffle_on_load')->default(false);
             $table->boolean('journal_auto_shuffle')->default(false);
             $table->unsignedSmallInteger('journal_shuffle_interval_seconds')->default(5);
+            $table->timestamps();
+        });
+
+        Schema::create('ejournal_books', function (Blueprint $table) {
+            $table->id();
+            $table->string('title', 500);
+            $table->string('slug', 255)->unique();
+            $table->string('category', 120)->default('Buku Ilmiah')->index();
+            $table->unsignedBigInteger('price')->default(0);
+            $table->string('price_formatted', 100)->default('Hubungi Kami');
+            $table->string('price_raw', 100)->nullable();
+            $table->unsignedBigInteger('discount_price')->default(0);
+            $table->string('discount_price_formatted', 100)->nullable();
+            $table->string('cover_url', 2048)->nullable();
+            $table->string('cover_path', 500)->nullable();
+            $table->string('cover_back_url', 2048)->nullable();
+            $table->string('cover_back_path', 500)->nullable();
+            $table->longText('table_of_contents')->nullable();
+            $table->string('table_of_contents_file_url', 2048)->nullable();
+            $table->string('table_of_contents_file_path', 500)->nullable();
+            $table->text('authors')->nullable();
+            $table->string('isbn', 120)->nullable()->index();
+            $table->string('detail_url', 2048)->nullable();
+            $table->json('specs')->nullable();
+            $table->json('synopsis')->nullable();
+            $table->string('seller_name', 255)->nullable();
+            $table->string('seller_whatsapp', 60)->nullable();
+            $table->text('seller_address')->nullable();
+            $table->text('seller_ktp')->nullable();
+            $table->string('seller_bank_name', 120)->nullable();
+            $table->text('seller_bank_account')->nullable();
+            $table->boolean('is_published')->default(true)->index();
+            $table->unsignedInteger('sort_order')->default(0)->index();
+            $table->timestamp('submitted_at')->nullable();
             $table->timestamps();
         });
     }
@@ -567,5 +603,129 @@ class EjournalBackofficeTest extends TestCase
 
         $this->delete(route('backoffice.ejournal.team.bulk-destroy'), ['ids' => [$ed->id, $rev->id]])->assertRedirect();
         $this->assertSame(0, EjournalTeamMember::count());
+    }
+
+    public function test_books_crud_encryption_orphan_cleanup_and_sync_preserves_internal_data(): void
+    {
+        $this->actingAs($this->jurnalUser);
+
+        $cover1 = UploadedFile::fake()->image('cover1.jpg');
+        $toc1 = UploadedFile::fake()->create('toc1.pdf', 50, 'application/pdf');
+
+        $this->post(route('backoffice.ejournal.books.store'), [
+            'title' => 'Buku Uji Database',
+            'category' => 'Buku Referensi',
+            'price' => '125000',
+            'discount_price' => '99000',
+            'authors' => 'Dr. Uji',
+            'isbn' => '978-623-0001',
+            'synopsis' => "Paragraf satu.\n\nParagraf dua.",
+            'cover_file' => $cover1,
+            'table_of_contents_file' => $toc1,
+            'seller_name' => 'Penjual Uji',
+            'seller_wa' => '081234567890',
+            'seller_ktp' => '5171010101010001',
+            'seller_bank_name' => 'BCA',
+            'seller_bank_account' => '1234567890',
+            'is_published' => '1',
+        ])->assertRedirect();
+
+        $book = EjournalBook::where('slug', 'buku-uji-database')->firstOrFail();
+        $this->assertSame('Rp 125.000', $book->price_formatted);
+        $this->assertSame('Rp 99.000', $book->discount_price_formatted);
+        $this->assertSame(['Paragraf satu.', 'Paragraf dua.'], $book->synopsis);
+        Storage::disk('public')->assertExists($book->cover_path);
+        Storage::disk('public')->assertExists($book->table_of_contents_file_path);
+
+        // Seller sensitive columns must be encrypted in raw DB and hidden in JSON
+        $rawRow = DB::table('ejournal_books')->where('id', $book->id)->first();
+        $this->assertNotSame('5171010101010001', $rawRow->seller_ktp);
+        $this->assertNotSame('1234567890', $rawRow->seller_bank_account);
+        $this->assertSame('5171010101010001', $book->seller_ktp);
+        $this->assertSame('1234567890', $book->seller_bank_account);
+        $this->assertArrayNotHasKey('seller_ktp', $book->toArray());
+        $this->assertArrayNotHasKey('seller_bank_account', $book->toArray());
+
+        // Edit without uploading a new file keeps existing uploaded cover intact
+        $oldCover = $book->cover_path;
+        $oldToc = $book->table_of_contents_file_path;
+        $this->put(route('backoffice.ejournal.books.update', $book->slug), [
+            'title' => 'Buku Uji Database Revisi',
+            'category' => 'Buku Ajar',
+            'price' => 'Gratis',
+            'cover_url' => '',
+            'is_published' => '1',
+        ])->assertRedirect();
+
+        $book->refresh();
+        $this->assertSame('Buku Uji Database Revisi', $book->title);
+        $this->assertSame('Gratis', $book->price_formatted);
+        $this->assertSame($oldCover, $book->cover_path);
+        Storage::disk('public')->assertExists($oldCover);
+
+        // Replacing cover deletes old cover file
+        $cover2 = UploadedFile::fake()->image('cover2.jpg');
+        $this->put(route('backoffice.ejournal.books.update', $book->slug), [
+            'title' => 'Buku Uji Database Revisi',
+            'category' => 'Buku Ajar',
+            'price' => '150000',
+            'cover_file' => $cover2,
+            'is_published' => '0',
+        ])->assertRedirect();
+
+        $book->refresh();
+        $this->assertFalse($book->is_published);
+        Storage::disk('public')->assertMissing($oldCover);
+        Storage::disk('public')->assertExists($book->cover_path);
+
+        // Sync preserves draft status, local cover, specs, synopsis, and seller data
+        Http::fake([
+            'https://penerbityaguwipa.com/catalog?page=1' => Http::response(
+                '<html><body>'
+                . '<a href="https://penerbityaguwipa.com/catalog/buku-uji-database">'
+                . '<h2 class="h2catalog">Buku Uji Database Sync</h2>'
+                . '<span class="pricecatalog">Rp 175.000</span>'
+                . '<img src="https://penerbityaguwipa.com/cover-remote.png" />'
+                . '</a>'
+                . '<a href="https://penerbityaguwipa.com/catalog/buku-baru-sync">'
+                . '<h2 class="h2catalog">Buku Baru Sync</h2>'
+                . '<span class="pricecatalog">Rp 85.000</span>'
+                . '<img src="https://penerbityaguwipa.com/baru.png" />'
+                . '</a>'
+                . '</body></html>',
+                200,
+            ),
+        ]);
+
+        $this->artisan('ejournal:sync-books')->assertSuccessful();
+
+        $book->refresh();
+        $this->assertSame('Buku Uji Database Sync', $book->title);
+        $this->assertSame('Rp 175.000', $book->price_formatted);
+        $this->assertFalse($book->is_published);
+        $this->assertNotNull($book->cover_path);
+        $this->assertNull($book->cover_url);
+        $this->assertSame('Penjual Uji', $book->seller_name);
+        $this->assertSame('5171010101010001', $book->seller_ktp);
+
+        $syncedNew = EjournalBook::where('slug', 'buku-baru-sync')->firstOrFail();
+        $this->assertTrue($syncedNew->is_published);
+        $this->assertSame('Rp 85.000', $syncedNew->price_formatted);
+
+        // Backoffice index & filter work with SQL pagination
+        $this->get(route('backoffice.ejournal.books.index', ['q' => 'Sync', 'status' => 'draft']))
+            ->assertOk()
+            ->assertSee('Buku Uji Database Sync')
+            ->assertDontSee('Buku Baru Sync');
+
+        // Toggle publish & delete cleans up all stored files
+        $this->patch(route('backoffice.ejournal.books.toggle', $book->slug))->assertRedirect();
+        $this->assertTrue($book->fresh()->is_published);
+
+        $finalCover = $book->cover_path;
+        $this->delete(route('backoffice.ejournal.books.destroy', $book->slug))->assertRedirect();
+        $this->assertDatabaseMissing('ejournal_books', ['id' => $book->id]);
+        Storage::disk('public')->assertMissing($finalCover);
+        Storage::disk('public')->assertMissing($oldToc);
     }
 }

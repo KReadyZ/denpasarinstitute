@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Ejournal\EjournalBook;
 use App\Models\Ejournal\EjournalCategory;
 use App\Models\Ejournal\EjournalJournal;
 use App\Models\Ejournal\EjournalManagerApplication;
@@ -10,6 +11,7 @@ use App\Models\Ejournal\EjournalPortalLink;
 use App\Models\Ejournal\EjournalProceeding;
 use App\Models\Ejournal\EjournalSiteSetting;
 use App\Models\Ejournal\EjournalTeamMember;
+use App\Services\Ejournal\BookCatalogService;
 use Illuminate\Database\Seeder;
 
 class EjournalSeeder extends Seeder
@@ -369,6 +371,11 @@ class EjournalSeeder extends Seeder
             foreach ($internalRoles as $rData) {
                 \App\Models\Role::updateOrCreate(['slug' => $rData['slug']], $rData);
             }
+        }
+
+        // 9. Books catalog (import from JSON only when table is empty)
+        if (EjournalBook::count() === 0) {
+            app(BookCatalogService::class)->importFromJson();
         }
     }
 }

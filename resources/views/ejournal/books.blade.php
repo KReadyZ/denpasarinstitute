@@ -1,11 +1,11 @@
 @extends('ejournal.layouts.app')
 
 @push('head-styles')
+    <link rel="stylesheet" href="{{ asset('ejournal-assets/books.css') }}?v={{ filemtime(public_path('ejournal-assets/books.css')) }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.9.1/summernote-lite.min.css">
 @endpush
 
 @section('content')
-@include('ejournal.partials.book-styles')
 
 <section id="buku" class="reputable-page" aria-label="Katalog buku">
     <div class="site-container">
@@ -57,30 +57,31 @@
         <p class="results-text" id="book-result-count">{{ ($books ?? collect())->count() }} buku tersedia.</p>
         <div class="book-grid" id="book-grid">
             @foreach (($books ?? collect()) as $idx => $book)
-                @php($bookUrl = route('ejournal.books.show', $book['slug'] ?? ''))
+                @php($bookUrl = route('ejournal.books.show', $book->slug))
+                @php($bookCover = $book->cover_display_url ?: asset('images/journal-dummy.jpg'))
                 <article class="book-card"
                     data-book-index="{{ $idx }}"
-                    data-book-category="{{ $book['category'] ?? 'Buku Ilmiah' }}"
-                    data-book-title="{{ mb_strtolower(($book['title'] ?? '') . ' ' . ($book['authors'] ?? '') . ' ' . ($book['isbn'] ?? '')) }}"
-                    data-book-price="{{ (int) ($book['price'] ?? 0) }}">
+                    data-book-category="{{ $book->category ?: 'Buku Ilmiah' }}"
+                    data-book-title="{{ mb_strtolower($book->title . ' ' . ($book->authors ?? '') . ' ' . ($book->isbn ?? '')) }}"
+                    data-book-price="{{ (int) $book->price }}">
                     <a href="{{ $bookUrl }}" class="book-cover-wrap">
-                        <img src="{{ $book['cover_url'] ?? asset('images/journal-dummy.jpg') }}"
-                            alt="Sampul {{ $book['title'] ?? 'Buku' }}"
+                        <img src="{{ $bookCover }}"
+                            alt="Sampul {{ $book->title }}"
                             class="book-cover-img"
                             loading="lazy"
                             onerror="this.onerror=null;this.src='{{ asset('images/journal-dummy.jpg') }}';">
                     </a>
                     <div class="book-body">
-                        @if (!empty($book['category']))
-                            <span class="book-cat-pill">{{ $book['category'] }}</span>
+                        @if (!empty($book->category))
+                            <span class="book-cat-pill">{{ $book->category }}</span>
                         @endif
                         <h3 class="book-title">
-                            <a href="{{ $bookUrl }}">{{ $book['title'] ?? '' }}</a>
+                            <a href="{{ $bookUrl }}">{{ $book->title }}</a>
                         </h3>
                         <div class="book-footer">
                             <div class="book-price-row">
                                 <span class="book-price-label" data-book-i18n="price">Harga</span>
-                                <span class="book-price">{{ $book['price_formatted'] ?? ($book['price_raw'] ?? 'Hubungi Kami') }}</span>
+                                <span class="book-price">{{ $book->displayPriceLabel() }}</span>
                             </div>
                             <a href="{{ $bookUrl }}" class="book-cta" data-book-i18n="cta">Selengkapnya</a>
                         </div>
@@ -108,28 +109,6 @@
 @push('scripts')
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.9.1/summernote-lite.min.js"></script>
-<style>
-    .note-editor.note-frame {
-        border-radius: 10px !important;
-        border-color: var(--line, #dce9f5) !important;
-        background: var(--surface, #fff) !important;
-    }
-    .note-editor .note-toolbar {
-        background: var(--surface-soft, #edf6ff) !important;
-        border-bottom: 1px solid var(--line, #dce9f5) !important;
-    }
-    .note-editor .note-editable {
-        background: var(--surface, #fff) !important;
-        color: var(--ink, #152b45) !important;
-        font-family: 'Poppins', sans-serif !important;
-        font-size: .9rem !important;
-    }
-    [data-theme="dark"] .note-editor .note-btn {
-        background: var(--surface, #152436) !important;
-        color: var(--ink, #e7f1fc) !important;
-        border-color: var(--line, #293d52) !important;
-    }
-</style>
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         const initPublicSummernote = () => {

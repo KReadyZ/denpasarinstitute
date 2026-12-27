@@ -106,64 +106,31 @@
         @php $booksPayloadMap = []; @endphp
         @forelse($books as $book)
           @php
-            $isPub = ($book['is_published'] ?? true) !== false;
-            $specs = $book['specs'] ?? [];
-            $seller = $book['seller'] ?? [];
-            $slugKey = (string) ($book['slug'] ?? '');
-            $booksPayloadMap[$slugKey] = [
-              'slug' => $slugKey,
-              'title' => $book['title'] ?? '',
-              'category' => $book['category'] ?? 'Buku Ilmiah',
-              'proceeding_title' => $specs['Judul Prosiding'] ?? '',
-              'seminar_title' => $specs['Judul Seminar / Konferensi'] ?? '',
-              'seminar_abbr' => $specs['Singkatan Seminar / Konferensi'] ?? '',
-              'price' => ($book['price_formatted'] ?? '') === 'Gratis' ? 'Gratis' : (string) ($book['price'] ?? ''),
-              'discount_price' => !empty($book['discount_price']) ? (string) $book['discount_price'] : '',
-              'authors' => $book['authors'] ?? ($specs['Penulis'] ?? ''),
-              'editor' => $specs['Editor'] ?? '',
-              'isbn' => $book['isbn'] ?? ($specs['ISBN'] ?? ''),
-              'issn' => $specs['ISSN'] ?? '',
-              'publisher' => $specs['Penerbit'] ?? 'Denpasar Institute',
-              'organizer' => $specs['Lembaga Penyelenggara'] ?? '',
-              'size' => $specs['Ukuran'] ?? '',
-              'pages' => $specs['Jumlah Halaman'] ?? '',
-              'published_at' => $specs['Bulan & Tahun Terbit'] ?? '',
-              'availability' => $specs['Ketersediaan'] ?? '',
-              'cover_url' => $book['cover_url'] ?? '',
-              'cover_back_url' => $book['cover_back_url'] ?? '',
-              'table_of_contents' => $book['table_of_contents'] ?? '',
-              'synopsis' => implode("\n\n", $book['synopsis'] ?? []),
-              'seller_name' => $seller['name'] ?? '',
-              'seller_wa' => $seller['whatsapp'] ?? '',
-              'seller_address' => $seller['address'] ?? '',
-              'seller_ktp' => $seller['ktp'] ?? '',
-              'seller_bank_name' => $seller['bank_name'] ?? '',
-              'seller_bank_account' => $seller['bank_account'] ?? '',
-              'is_published' => $isPub,
-              'update_url' => route('backoffice.ejournal.books.update', $slugKey),
-            ];
+            $isPub = (bool) $book->is_published;
+            $slugKey = $book->slug;
+            $booksPayloadMap[$slugKey] = $book->toBackofficePayload(route('backoffice.ejournal.books.update', $slugKey));
           @endphp
           <tr>
             <td>
-              <img src="{{ $book['cover_url'] ?: asset('images/journal-dummy.jpg') }}"
+              <img src="{{ $book->cover_display_url ?: asset('images/journal-dummy.jpg') }}"
                 alt="Sampul"
                 style="width:44px;height:60px;object-fit:cover;border-radius:6px;border:1px solid #e2e8f0;background:#f8fafc;"
                 loading="lazy"
                 onerror="this.onerror=null;this.src='{{ asset('images/journal-dummy.jpg') }}';">
             </td>
             <td>
-              <div style="font-weight:700;color:#0f172a;line-height:1.35;">{{ $book['title'] ?? '-' }}</div>
-              @if(!empty($book['authors']))
-                <div style="font-size:0.78rem;color:#64748b;margin-top:2px;">{{ \Illuminate\Support\Str::limit($book['authors'], 95) }}</div>
+              <div style="font-weight:700;color:#0f172a;line-height:1.35;">{{ $book->title }}</div>
+              @if(!empty($book->authors))
+                <div style="font-size:0.78rem;color:#64748b;margin-top:2px;">{{ \Illuminate\Support\Str::limit($book->authors, 95) }}</div>
               @endif
-              @if(!empty($book['isbn']))
-                <div style="font-size:0.74rem;color:#94a3b8;">ISBN: {{ $book['isbn'] }}</div>
+              @if(!empty($book->isbn))
+                <div style="font-size:0.74rem;color:#94a3b8;">ISBN: {{ $book->isbn }}</div>
               @endif
             </td>
-            <td><span class="badge badge-regular">{{ $book['category'] ?? 'Buku Ilmiah' }}</span></td>
-            <td><strong style="color:#c41230;">{{ $book['price_formatted'] ?? 'Hubungi Kami' }}</strong></td>
+            <td><span class="badge badge-regular">{{ $book->category ?: 'Buku Ilmiah' }}</span></td>
+            <td><strong style="color:#c41230;">{{ $book->displayPriceLabel() }}</strong></td>
             <td>
-              <form method="POST" action="{{ route('backoffice.ejournal.books.toggle', $book['slug'] ?? '') }}" style="display:inline;">
+              <form method="POST" action="{{ route('backoffice.ejournal.books.toggle', $slugKey) }}" style="display:inline;">
                 @csrf @method('PATCH')
                 <button type="submit" class="badge" style="border:none;cursor:pointer;display:inline-flex;align-items:center;gap:5px;{{ $isPub ? 'background:#dcfce7;color:#166534;' : 'background:#fef3c7;color:#92400e;' }}" title="Klik untuk ubah Show / Hide">
                   <i class="fas {{ $isPub ? 'fa-eye' : 'fa-eye-slash' }}"></i>
@@ -173,19 +140,19 @@
             </td>
             <td>
               <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                <a href="{{ route('ejournal.books.show', $book['slug'] ?? '') }}" target="_blank" class="btn btn-outline-primary btn-sm" title="Lihat Detail di Portal">
+                <a href="{{ route('ejournal.books.show', $slugKey) }}" target="_blank" class="btn btn-outline-primary btn-sm" title="Lihat Detail di Portal">
                   <i class="fas fa-eye"></i>
                 </a>
                 <button type="button" class="btn btn-warning btn-sm btn-edit-book" data-slug="{{ $slugKey }}" title="Edit Buku">
                   <i class="fas fa-edit"></i>
                 </button>
-                <form method="POST" action="{{ route('backoffice.ejournal.books.toggle', $book['slug'] ?? '') }}" style="display:inline;">
+                <form method="POST" action="{{ route('backoffice.ejournal.books.toggle', $slugKey) }}" style="display:inline;">
                   @csrf @method('PATCH')
                   <button type="submit" class="btn btn-sm {{ $isPub ? 'btn-secondary' : 'btn-success' }}" title="{{ $isPub ? 'Sembunyikan (Draft)' : 'Tayangkan' }}">
                     <i class="fas {{ $isPub ? 'fa-eye-slash' : 'fa-check' }}"></i>
                   </button>
                 </form>
-                <form method="POST" action="{{ route('backoffice.ejournal.books.destroy', $book['slug'] ?? '') }}" style="display:inline;" onsubmit="return confirmDelete(event, this, 'Hapus buku {{ addslashes($book['title'] ?? '') }}?')">
+                <form method="POST" action="{{ route('backoffice.ejournal.books.destroy', $slugKey) }}" style="display:inline;" onsubmit="return confirmDelete(event, this, 'Hapus buku {{ addslashes($book->title) }}?')">
                   @csrf @method('DELETE')
                   <button type="submit" class="btn btn-danger btn-sm" title="Hapus">
                     <i class="fas fa-trash"></i>
@@ -459,6 +426,10 @@
             <div class="col-md-6">
               <label class="form-label fw-bold small">Cover Depan (Upload Baru, 350x500px)</label>
               <input type="file" name="cover_file" class="form-control" accept="image/jpeg,image/png,image/webp">
+              <div class="form-check mt-1 d-none" id="eb-remove-cover-wrap">
+                <input class="form-check-input" type="checkbox" name="remove_cover" value="1" id="eb-remove-cover">
+                <label class="form-check-label small text-danger" for="eb-remove-cover">Hapus cover depan yang tersimpan</label>
+              </div>
             </div>
             <div class="col-md-6">
               <label class="form-label fw-bold small">URL Cover Depan</label>
@@ -467,6 +438,10 @@
             <div class="col-md-6">
               <label class="form-label fw-bold small">Cover Belakang (Upload Baru, 350x500px)</label>
               <input type="file" name="cover_back_file" class="form-control" accept="image/jpeg,image/png,image/webp">
+              <div class="form-check mt-1 d-none" id="eb-remove-cover-back-wrap">
+                <input class="form-check-input" type="checkbox" name="remove_cover_back" value="1" id="eb-remove-cover-back">
+                <label class="form-check-label small text-danger" for="eb-remove-cover-back">Hapus cover belakang yang tersimpan</label>
+              </div>
             </div>
             <div class="col-md-6">
               <label class="form-label fw-bold small">URL Cover Belakang</label>
@@ -479,6 +454,10 @@
             <div class="col-12">
               <label class="form-label fw-bold small">Daftar Isi (Upload File Baru)</label>
               <input type="file" name="table_of_contents_file" class="form-control" accept=".pdf,.doc,.docx,image/jpeg,image/png,image/webp">
+              <div class="form-check mt-1 d-none" id="eb-remove-toc-file-wrap">
+                <input class="form-check-input" type="checkbox" name="remove_toc_file" value="1" id="eb-remove-toc-file">
+                <label class="form-check-label small text-danger" for="eb-remove-toc-file">Hapus file daftar isi yang tersimpan</label>
+              </div>
             </div>
             <div class="col-12">
               <label class="form-label fw-bold small">Daftar Isi (Teks)</label>
@@ -594,6 +573,15 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('eb-availability').value = data.availability || '';
       document.getElementById('eb-cover-url').value = data.cover_url || '';
       document.getElementById('eb-cover-back-url').value = data.cover_back_url || '';
+      const toggleRemove = (wrapId, chkId, visible) => {
+        const wrap = document.getElementById(wrapId);
+        const chk = document.getElementById(chkId);
+        if (chk) chk.checked = false;
+        if (wrap) wrap.classList.toggle('d-none', !visible);
+      };
+      toggleRemove('eb-remove-cover-wrap', 'eb-remove-cover', !!data.has_cover_file);
+      toggleRemove('eb-remove-cover-back-wrap', 'eb-remove-cover-back', !!data.has_cover_back_file);
+      toggleRemove('eb-remove-toc-file-wrap', 'eb-remove-toc-file', !!data.has_toc_file);
 
       pendingRichContent = {
         synopsis: data.synopsis || '',

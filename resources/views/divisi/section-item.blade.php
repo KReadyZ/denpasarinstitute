@@ -213,21 +213,21 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    border-radius: 18px;
+    border-radius: 20px;
     overflow: hidden;
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
     border: 1px solid rgba(0, 0, 0, 0.06);
-    background: #f8fafc;
+    background: transparent;
   }
 
   .custom-section .section-image {
     width: 100%;
     max-width: 100%;
-    height: auto;
-    max-height: 480px;
-    object-fit: contain;
-    background: #ffffff;
-    border-radius: 18px;
+    height: 100%;
+    max-height: 460px;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 20px;
     display: block;
     transition: transform 0.4s ease;
   }
@@ -428,23 +428,26 @@
   .keunggulan-slider-wrap {
     position: relative;
     width: 100%;
-    min-height: 380px;
-    border-radius: 16px;
+    height: 380px;
+    border-radius: 20px;
     overflow: hidden;
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12);
-    background: #0f172a;
+    background: transparent;
   }
   .keunggulan-slider-track {
     position: relative;
     width: 100%;
     height: 100%;
-    min-height: 380px;
+    border-radius: 20px;
+    overflow: hidden;
   }
   .keunggulan-slide {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
+    border-radius: 20px;
+    overflow: hidden;
     opacity: 0;
     visibility: hidden;
     transition: opacity 0.65s ease-in-out, visibility 0.65s ease-in-out;
@@ -456,12 +459,12 @@
   }
   .keunggulan-slide .section-image {
     width: 100%;
-    height: 380px;
-    object-fit: contain;
-    background: #ffffff;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
     display: block;
-    border-radius: 16px;
-    padding: 8px;
+    border-radius: 20px;
+    padding: 0;
   }
   .keunggulan-slide-badge {
     position: absolute;
